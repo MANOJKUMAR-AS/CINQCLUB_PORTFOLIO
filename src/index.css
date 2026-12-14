@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #8F001B;
+  --color-burgundy-deep: #7B0314;
+  --color-cream: #F0EBD5;
+  --color-charcoal: #191919;
+  --color-beige: #D8D0B8;
+
+  --font-display: "Oswald", "Anton", "Bebas Neue", sans-serif;
+  --font-condensed: "Anton", "Oswald", "Bebas Neue", sans-serif;
+  --font-bebas: "Bebas Neue", "Oswald", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #F0EBD5;
+    color: #191919;
+    font-family: "Oswald", sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #F0EBD5;
+    color: #191919;
+    overflow-x: hidden;
+    margin: 0;
+  }
+}
+
+/* Subtle editorial grid backgrounds matching reference video */
+.bg-grid-cream {
+  background-color: #F0EBD5;
+  background-image:
+    linear-gradient(to right, rgba(25, 25, 25, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 25, 25, 0.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.bg-grid-burgundy {
+  background-color: #8F001B;
+  background-image:
+    linear-gradient(to right, rgba(240, 235, 213, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240, 235, 213, 0.075) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.bg-grid-charcoal {
+  background-color: #191919;
+  background-image:
+    linear-gradient(to right, rgba(240, 235, 213, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240, 235, 213, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Blinking terminal block cursor */
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.animate-cursor {
+  animation: cursor-blink 1.05s steps(1, end) infinite;
+}
+
+/* Marquee strips */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 18s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Custom sharp scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #191919;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8F001B;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #F0EBD5;
+}
