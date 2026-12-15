@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #8F001B;
+  --color-burgundy-deep: #7B0314;
+  --color-cream: #F0EBD5;
+  --color-charcoal: #191919;
+  --color-beige: #D8D0B8;
+
+  --font-display: "Oswald", "Anton", "Bebas Neue", sans-serif;
+  --font-condensed: "Anton", "Oswald", "Bebas Neue", sans-serif;
+  --font-bebas: "Bebas Neue", "Oswald", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #F0EBD5;
+    color: #191919;
+    font-family: "Oswald", sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #F0EBD5;
+    color: #191919;
+    overflow-x: hidden;
+    margin: 0;
+  }
+}
+
+/* Subtle editorial grid backgrounds matching reference video */
+.bg-grid-cream {
+  background-color: #F0EBD5;
+  background-image:
+    linear-gradient(to right, rgba(25, 25, 25, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 25, 25, 0.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.bg-grid-burgundy {
+  background-color: #8F001B;
+  background-image:
+    linear-gradient(to right, rgba(240, 235, 213, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240, 235, 213, 0.075) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.bg-grid-charcoal {
+  background-color: #191919;
+  background-image:
+    linear-gradient(to right, rgba(240, 235, 213, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240, 235, 213, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Custom sharp scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #191919;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8F001B;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #F0EBD5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

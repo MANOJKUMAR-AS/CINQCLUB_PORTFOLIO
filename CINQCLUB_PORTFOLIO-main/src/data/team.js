@@ -1,0 +1,42 @@
+export const TEAM_MEMBERS = [
+  {
+    id: 'architect',
+    title: 'THE ARCHITECT',
+    role: 'Digital foundations',
+    contribution: 'Plans the foundations that help digital products work reliably.',
+    theme: 'cream',
+    pattern: 'checkerboard',
+  },
+  {
+    id: 'designer',
+    title: 'THE DESIGNER',
+    role: 'Identity & interface',
+    contribution: 'Shapes clear, distinctive visuals and easy-to-use screens.',
+    theme: 'burgundy',
+    pattern: 'arch',
+  },
+  {
+    id: 'maker',
+    title: 'THE MAKER',
+    role: 'Web & motion',
+    contribution: 'Brings ideas to life with polished details and movement.',
+    theme: 'charcoal',
+    pattern: 'stripes',
+  },
+  {
+    id: 'strategist',
+    title: 'THE STRATEGIST',
+    role: 'Research & storytelling',
+    contribution: 'Finds the clearest way to explain a product and its value.',
+    theme: 'cream',
+    pattern: 'diamond',
+  },
+  {
+    id: 'project-lead',
+    title: 'THE PROJECT LEAD',
+    role: 'Delivery & launch',
+    contribution: 'Keeps the work moving and helps bring each project across the line.',
+    theme: 'burgundy',
+    pattern: 'sunburst',
+  },
+];
