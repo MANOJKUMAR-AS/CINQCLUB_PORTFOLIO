@@ -69,8 +69,8 @@ export default function ClosingSection({ onReplayIntro }) {
           transition={{ duration: 0.55, delay: 0.2 }}
           className="mt-8 font-condensed text-3xl sm:text-5xl tracking-[0.02em] uppercase leading-none"
         >
-          <span className="text-[#191919]">FIVE MINDS. </span>
-          <span className="text-[#8F001B]">ONE EXECUTION.</span>
+          <span className="text-[#191919]">MANY MINDS. </span>
+          <span className="text-[#8F001B]">ONE GOAL.</span>
         </motion.h2>
 
         <motion.div

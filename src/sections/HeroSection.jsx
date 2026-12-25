@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import FloatingSymbols from '../components/FloatingSymbols';
 import TypedLine from '../components/TypedLine';
 import SectionFooter from '../components/SectionFooter';
+import BrandMarquee from '../components/BrandMarquee';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,11 +37,12 @@ export default function HeroSection() {
 
   return (
     <section
-      id="hero"
+      id="home"
       ref={sectionRef}
       data-nav-theme="cream"
       className="relative min-h-screen w-full bg-grid-cream pt-14 flex flex-col justify-between overflow-hidden"
     >
+      <BrandMarquee theme="cream" />
       {/* Main Split Grid: Left Editorial Headline + Right Burgundy { * } */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 w-full">
         {/* Left Cream Editorial Composition */}
@@ -48,6 +50,18 @@ export default function HeroSection() {
           ref={headlineRef}
           className="lg:col-span-8 flex flex-col justify-center px-5 sm:px-10 lg:px-14 xl:px-16 py-12 lg:py-16"
         >
+          <motion.div
+            initial={{ scale: 0.82, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-6 w-20 h-20 sm:w-24 sm:h-24"
+          >
+            <img
+              src="/images/cinqclub-logo.png"
+              alt="CINQCLUB official logo"
+              className="w-full h-full object-contain"
+            />
+          </motion.div>
           <div className="space-y-1.5 sm:space-y-2.5 select-none">
             {/* Line 1: We turn ideas => */}
             <div className="flex flex-nowrap items-center gap-x-3 sm:gap-x-6 overflow-hidden">
@@ -57,7 +71,7 @@ export default function HeroSection() {
                 transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                 className="font-display font-bold text-[42px] sm:text-[74px] md:text-[88px] xl:text-[106px] leading-[1.02] tracking-[-0.015em] text-[#191919] whitespace-nowrap"
               >
-                We turn ideas
+                CINQCLUB
               </motion.h1>
               <motion.span
                 initial={{ x: -28, opacity: 0 }}
@@ -81,7 +95,7 @@ export default function HeroSection() {
                 transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
                 className="font-display font-bold text-[42px] sm:text-[74px] md:text-[88px] xl:text-[106px] leading-[1.05] tracking-[-0.015em] text-[#191919] inline-block whitespace-nowrap"
               >
-                into digital
+                MANY MINDS.
               </motion.span>
               <motion.span
                 initial={{ scaleX: 0.5, opacity: 0 }}
@@ -112,7 +126,7 @@ export default function HeroSection() {
                   transition={{ duration: 0.55, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
                   className="relative z-10 inline-block px-3 sm:px-5 pt-0.5 pb-2.5 sm:pt-1 sm:pb-3.5 font-display font-bold text-[42px] sm:text-[72px] md:text-[86px] xl:text-[104px] leading-[0.98] tracking-[-0.015em] text-[#F0EBD5] whitespace-nowrap"
                 >
-                  experiences.
+                  ONE GOAL.
                 </motion.span>
               </div>
 
@@ -130,6 +144,12 @@ export default function HeroSection() {
 
           {/* Code line & CTA */}
           <div className="mt-9 sm:mt-12 space-y-5">
+            <div className="max-w-xl text-sm sm:text-base md:text-lg leading-relaxed text-[#191919]/85">
+              <p>
+                A student creative and technical club where design, development, analytics
+                and visual storytelling come together.
+              </p>
+            </div>
             <div className="text-xs sm:text-sm md:text-base text-[#191919]/85">
               <TypedLine
                 text="while (curious) { design(); build(); ship(); }"

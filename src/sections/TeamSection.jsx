@@ -4,48 +4,15 @@ import { TEAM_MEMBERS } from '../data/team';
 import MemberPortrait from '../components/MemberPortrait';
 import TypedLine from '../components/TypedLine';
 import SectionFooter from '../components/SectionFooter';
-
-const THEME_STYLES = {
-  cream: {
-    wrapper: 'bg-grid-cream text-[#191919]',
-    number: 'text-[#8F001B]',
-    title: 'text-[#191919]',
-    code: 'text-[#191919]/80',
-    track: 'bg-[#191919]/15',
-    activeSegment: 'bg-[#191919]',
-    navTheme: 'cream',
-  },
-  burgundy: {
-    wrapper: 'bg-grid-burgundy text-[#F0EBD5]',
-    number: 'text-[#F0EBD5]',
-    title: 'text-[#F0EBD5]',
-    code: 'text-[#F0EBD5]/85',
-    track: 'bg-[#F0EBD5]/25',
-    activeSegment: 'bg-[#F0EBD5]',
-    navTheme: 'burgundy',
-  },
-  charcoal: {
-    wrapper: 'bg-grid-charcoal text-[#F0EBD5]',
-    number: 'text-[#8F001B]',
-    title: 'text-[#F0EBD5]',
-    code: 'text-[#F0EBD5]/80',
-    track: 'bg-[#F0EBD5]/20',
-    activeSegment: 'bg-[#F0EBD5]',
-    navTheme: 'charcoal',
-  },
-};
+import BrandMarquee from '../components/BrandMarquee';
 
 export default function TeamSection() {
   const [selectedSummary, setSelectedSummary] = useState(null);
 
-  const jumpToMember = (idx) => {
-    const el = document.getElementById(`team-member-${idx}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
   return (
-    <section id="team" className="w-full overflow-hidden">
-      {/* 1. THE LOOP — Intro Banner (Charcoal) */}
+    <section id="about" className="w-full overflow-hidden">
+      <BrandMarquee theme="charcoal" />
+      {/* 1. About CINQCLUB intro */}
       <div
         data-nav-theme="charcoal"
         className="relative min-h-[72vh] w-full bg-grid-charcoal text-[#F0EBD5] flex flex-col items-center justify-center px-6 py-24 text-center"
@@ -57,12 +24,17 @@ export default function TeamSection() {
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="font-condensed text-[72px] sm:text-[112px] md:text-[148px] leading-[0.9] tracking-[0.02em] uppercase"
         >
-          THE LOOP
+          ABOUT CINQCLUB
         </motion.h2>
 
+        <p className="mt-6 max-w-3xl font-mono text-sm sm:text-base leading-relaxed text-[#F0EBD5]/90">
+          CINQCLUB is a student creative and technical club built around curiosity,
+          collaboration and purposeful execution. We combine creativity, technology
+          and teamwork to learn, create and share work that strengthens every member.
+        </p>
         <div className="mt-6 text-xs sm:text-sm md:text-base text-[#F0EBD5]/90">
           <TypedLine
-            text="for (let i = 0; i < team.length; i++) { meet(team[i]) }"
+            text="vision: create together  ·  mission: learn by building"
             speed={24}
             cursorClassName="bg-[#F0EBD5]"
           />
@@ -72,115 +44,10 @@ export default function TeamSection() {
           # for member in CINQCLUB.team: member.execute()
         </p>
 
-        {/* Five sequential burgundy squares */}
-        <div className="mt-10 flex items-center justify-center gap-3 sm:gap-5">
-          {TEAM_MEMBERS.map((member, idx) => (
-            <motion.button
-              key={member.index}
-              type="button"
-              onClick={() => jumpToMember(idx)}
-              initial={{ scale: 0, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: 0.2 + idx * 0.1 }}
-              whileHover={{ scale: 1.15 }}
-              className="w-9 h-9 sm:w-12 sm:h-12 bg-[#8F001B] hover:bg-[#F0EBD5] hover:text-[#191919] text-[#F0EBD5] font-mono text-xs font-bold flex items-center justify-center transition-colors cursor-pointer"
-              title={`Jump to ${member.title}`}
-            >
-              {member.number}
-            </motion.button>
-          ))}
-        </div>
       </div>
 
-      {/* 2. FIVE SEQUENTIAL TEAM MEMBER SLIDES */}
-      {TEAM_MEMBERS.map((member, idx) => {
-        const style = THEME_STYLES[member.theme];
-        const portraitLeft = idx % 2 === 0;
-
-        return (
-          <div
-            key={member.number}
-            id={`team-member-${idx}`}
-            data-nav-theme={style.navTheme}
-            className={`w-full ${style.wrapper} border-t border-current/10`}
-          >
-            <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14 py-16 sm:py-24">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-                {/* Geometric Portrait Square */}
-                <motion.div
-                  initial={{ opacity: 0, x: portraitLeft ? -36 : 36 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                  className={`lg:col-span-6 ${portraitLeft ? 'lg:order-1' : 'lg:order-2'}`}
-                >
-                  <div className="mx-auto max-w-[460px] aspect-square border border-current/15">
-                    <MemberPortrait pattern={member.pattern} />
-                  </div>
-                </motion.div>
-
-                {/* Member Index, Role Title & Programming Description */}
-                <motion.div
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className={`lg:col-span-6 ${portraitLeft ? 'lg:order-2' : 'lg:order-1'}`}
-                >
-                  <div
-                    className={`font-condensed text-[96px] sm:text-[132px] lg:text-[156px] leading-[0.82] ${style.number} select-none`}
-                  >
-                    {member.number}
-                  </div>
-
-                  <h3
-                    className={`mt-4 font-condensed text-4xl sm:text-5xl lg:text-6xl uppercase tracking-tight leading-none ${style.title}`}
-                  >
-                    {member.title}
-                  </h3>
-
-                  <div className={`mt-6 font-mono text-xs sm:text-sm md:text-base leading-relaxed ${style.code}`}>
-                    <p>{`${member.handle} = {`}</p>
-                    <p className="pl-5">{`name: "${member.placeholderName}",`}</p>
-                    <p className="pl-5">{`role: "${member.role}",`}</p>
-                    <p className="pl-5">{`brings: "${member.brings}"`}</p>
-                    <p>{`};`}</p>
-                  </div>
-
-                  <p className="mt-5 max-w-md font-mono text-xs sm:text-sm opacity-70 leading-relaxed">
-                    // {member.focus}
-                  </p>
-                </motion.div>
-              </div>
-
-              {/* Loop 5-segment progress track matching frames 00:16-00:24 */}
-              <div className="mt-14 grid grid-cols-5 gap-2 sm:gap-3">
-                {TEAM_MEMBERS.map((seg, segIdx) => (
-                  <button
-                    key={seg.number}
-                    type="button"
-                    onClick={() => jumpToMember(segIdx)}
-                    aria-label={`Jump to member ${seg.number}`}
-                    className={`h-1.5 transition-all cursor-pointer ${
-                      segIdx <= idx ? style.activeSegment : style.track
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <SectionFooter
-              leftLabel={`02 — for (i = 0; i < 5; i++)  ~  i = ${idx}`}
-              rightLabel={`${member.handle}.execute()`}
-              theme={member.theme}
-            />
-          </div>
-        );
-      })}
-
-      {/* 3. LOOP COMPLETE SUMMARY — team.length === 5 */}
-      <div data-nav-theme="cream" className="w-full bg-grid-cream text-[#191919] border-t border-[#191919]/15">
+      {/* 3. Team index */}
+      <div id="team-summary" data-nav-theme="cream" className="w-full bg-grid-cream text-[#191919] border-t border-[#191919]/15">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14 pt-16 pb-12">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
             {TEAM_MEMBERS.map((member, idx) => {
@@ -231,13 +98,6 @@ export default function TeamSection() {
                 <span className="mx-3 opacity-40">|</span>
                 <span>{TEAM_MEMBERS[selectedSummary].focus}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => jumpToMember(selectedSummary)}
-                className="bg-[#191919] text-[#F0EBD5] px-3 py-1.5 text-xs hover:bg-[#8F001B] transition-colors cursor-pointer"
-              >
-                inspect_profile() →
-              </button>
             </motion.div>
           )}
 
@@ -249,7 +109,7 @@ export default function TeamSection() {
             className="mt-10 sm:mt-12 text-center"
           >
             <p className="font-condensed text-4xl sm:text-6xl md:text-7xl tracking-tight text-[#191919]">
-              team.length === 5
+              Many minds. One team.
             </p>
           </motion.div>
         </div>

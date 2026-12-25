@@ -1,278 +1,183 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { Check, Copy } from 'lucide-react';
-import TypedLine from '../components/TypedLine';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Github, Instagram, Linkedin, Mail } from 'lucide-react';
+import { CONTACT } from '../data/contact';
 import SectionFooter from '../components/SectionFooter';
+import BrandMarquee from '../components/BrandMarquee';
 
 export default function ContactSection() {
-  const terminalRef = useRef(null);
-  const inView = useInView(terminalRef, { once: true, amount: 0.3 });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [errors, setErrors] = useState({});
 
-  const [compileProgress, setCompileProgress] = useState(0);
-  const [bootComplete, setBootComplete] = useState(false);
-
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    requirements: '',
-  });
-  const [submitted, setSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!inView) return;
-
-    const startTimeout = setTimeout(() => {
-      const interval = setInterval(() => {
-        setCompileProgress((prev) => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setBootComplete(true);
-            return 100;
-          }
-          return prev + 5;
-        });
-      }, 45);
-      return () => clearInterval(interval);
-    }, 1250);
-
-    return () => clearTimeout(startTimeout);
-  }, [inView]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.requirements.trim()) return;
-    setSubmitted(true);
+  const validate = () => {
+    const nextErrors = {};
+    if (!form.name.trim()) nextErrors.name = 'Please enter your name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) nextErrors.email = 'Please enter a valid email.';
+    if (!form.subject.trim()) nextErrors.subject = 'Please enter a subject.';
+    if (!form.message.trim()) nextErrors.message = 'Please enter a message.';
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
-  const copyEmail = () => {
-    navigator.clipboard?.writeText('hello@cinqclub.example');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-    const formEl = document.getElementById('enquiry-terminal');
-    if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!validate()) return;
+
+    if (!CONTACT.email) return;
+
+    const subject = encodeURIComponent(form.subject);
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
+    );
+    window.location.href = `mailto:${CONTACT.email}?subject=${subject}&body=${body}`;
   };
+
+  const socialLinks = [
+    { label: 'Instagram', href: CONTACT.instagram, icon: Instagram },
+    { label: 'LinkedIn', href: CONTACT.linkedin, icon: Linkedin },
+    { label: 'GitHub', href: CONTACT.github, icon: Github },
+  ].filter((item) => item.href);
 
   return (
     <section id="contact" className="w-full overflow-hidden">
-      {/* 1. Dark Terminal Interface with Cream Window (Frames 00:49 - 00:54) */}
+      <BrandMarquee theme="charcoal" />
       <div
         data-nav-theme="charcoal"
         className="w-full bg-grid-charcoal text-[#F0EBD5] border-t border-[#F0EBD5]/10"
       >
-        <div
-          id="enquiry-terminal"
-          ref={terminalRef}
-          className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14 py-20 sm:py-28"
-        >
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6 }}
-            className="mx-auto max-w-3xl bg-[#F0EBD5] text-[#191919] shadow-[10px_10px_0px_#8F001B] border border-[#191919]"
-          >
-            {/* Cream/Beige Terminal Titlebar */}
-            <div className="bg-[#D8D0B8] border-b border-[#191919]/20 px-4 sm:px-6 py-3 flex items-center justify-between font-mono text-xs text-[#191919]/80">
-              <span>cinqclub — say_hello.sh</span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 bg-[#8F001B]" />
-                <span className="w-2.5 h-2.5 bg-[#191919]" />
-              </span>
-            </div>
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14 py-20 sm:py-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              className="lg:col-span-5"
+            >
+              <img
+                src="/images/cinqclub-logo.png"
+                alt="CINQCLUB official logo"
+                className="w-28 h-28 sm:w-36 sm:h-36 object-contain"
+              />
+              <p className="mt-7 font-mono text-xs uppercase tracking-[0.24em] text-[#D8D0B8]">
+                06 — Contact
+              </p>
+              <h2 className="mt-4 font-condensed text-[64px] sm:text-[92px] leading-[0.86] uppercase">
+                Let&apos;s create
+                <br />
+                together.
+              </h2>
+              <p className="mt-6 max-w-md font-mono text-sm leading-relaxed text-[#F0EBD5]/75">
+                Share a project idea, collaboration opportunity or a question for CINQCLUB.
+                Your message will open in your email application.
+              </p>
 
-            {/* Terminal Body */}
-            <div className="p-6 sm:p-10 font-mono text-sm sm:text-base space-y-5">
-              {/* Animated Command Prompt Sequence from Video */}
-              <div className="text-lg sm:text-xl font-bold text-[#191919]">
-                <TypedLine
-                  text="$ ./start-project"
-                  speed={32}
-                  showCursor={!bootComplete}
-                  cursorClassName="bg-[#191919]"
-                />
+              <div className="mt-8 space-y-3 font-mono text-sm">
+                <p>
+                  <span className="text-[#D8D0B8]/60">Contact: </span>
+                  {CONTACT.contactPerson}
+                </p>
+                {CONTACT.email ? (
+                  <a
+                    href={`mailto:${CONTACT.email}`}
+                    className="inline-flex items-center gap-2 text-[#F0EBD5] hover:text-[#D8D0B8]"
+                  >
+                    <Mail size={16} /> {CONTACT.email}
+                  </a>
+                ) : (
+                  <p className="text-[#F0EBD5]/55">Official email: to be provided</p>
+                )}
               </div>
 
-              <div className="space-y-1.5">
-                <p className="text-[#8F001B] font-medium">&gt; what are you building?</p>
-                <div className="text-[#191919] pl-3">
-                  <TypedLine
-                    text="something nobody has seen before"
-                    speed={22}
-                    delay={550}
-                    showCursor={false}
-                  />
+              {socialLinks.length > 0 && (
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {socialLinks.map(({ label, href, icon: Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Visit CINQCLUB on ${label}`}
+                      className="w-11 h-11 border border-[#F0EBD5]/25 flex items-center justify-center hover:bg-[#8F001B] transition-colors"
+                    >
+                      <Icon size={18} />
+                    </a>
+                  ))}
                 </div>
-              </div>
+              )}
+            </motion.div>
 
-              <div className="space-y-2">
-                <p className="text-[#8F001B] font-medium">&gt; compiling five minds...</p>
-                <div className="w-full h-3.5 bg-[#D8D0B8] overflow-hidden">
-                  <div
-                    className="h-full bg-[#8F001B] transition-all duration-100"
-                    style={{ width: `${compileProgress}%` }}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              className="lg:col-span-7 bg-[#8F001B] text-white border border-white/20 shadow-[10px_10px_0px_#F0EBD5]"
+            >
+              <div className="bg-[#7B0314] border-b border-white/20 px-5 py-3 font-mono text-xs text-white">
+                CINQCLUB — contact form
+              </div>
+              <form onSubmit={handleSubmit} noValidate className="p-6 sm:p-8 space-y-5">
+                {[
+                  { key: 'name', label: 'Name', type: 'text', placeholder: 'Your name' },
+                  { key: 'email', label: 'Email', type: 'email', placeholder: 'you@example.com' },
+                  { key: 'subject', label: 'Subject', type: 'text', placeholder: 'How can CINQCLUB help?' },
+                ].map((field) => (
+                  <div key={field.key}>
+                    <label htmlFor={`contact-${field.key}`} className="block font-mono text-xs text-white mb-1.5">
+                      {field.label}
+                    </label>
+                    <input
+                      id={`contact-${field.key}`}
+                      type={field.type}
+                      value={form[field.key]}
+                      onChange={(event) => setForm({ ...form, [field.key]: event.target.value })}
+                      placeholder={field.placeholder}
+                      aria-invalid={Boolean(errors[field.key])}
+                      className="w-full bg-white text-[#191919] border border-white/80 px-3.5 py-3 font-mono text-sm placeholder:text-[#191919]/45 focus:outline-none focus:border-[#D8D0B8] focus:ring-2 focus:ring-[#D8D0B8]"
+                    />
+                    {errors[field.key] && (
+                      <p className="mt-1 font-mono text-xs text-white">{errors[field.key]}</p>
+                    )}
+                  </div>
+                ))}
+
+                <div>
+                  <label htmlFor="contact-message" className="block font-mono text-xs text-white mb-1.5">
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={5}
+                    value={form.message}
+                    onChange={(event) => setForm({ ...form, message: event.target.value })}
+                    placeholder="Tell us about your idea..."
+                    aria-invalid={Boolean(errors.message)}
+                    className="w-full bg-white text-[#191919] border border-white/80 px-3.5 py-3 font-mono text-sm placeholder:text-[#191919]/45 focus:outline-none focus:border-[#D8D0B8] focus:ring-2 focus:ring-[#D8D0B8] resize-y"
                   />
+                  {errors.message && (
+                    <p className="mt-1 font-mono text-xs text-white">{errors.message}</p>
+                  )}
                 </div>
-                {bootComplete && (
-                  <p className="font-bold text-[#191919] flex items-center gap-1">
-                    <span>✓ ready.</span>
-                    <span className="inline-block w-2.5 h-5 bg-[#191919] animate-cursor ml-1" />
+
+                <button
+                  type="submit"
+                  disabled={!CONTACT.email}
+                  className="w-full sm:w-auto bg-white text-[#8F001B] px-6 py-3 font-mono text-xs uppercase tracking-wider hover:bg-[#191919] hover:text-white border border-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Open email application →
+                </button>
+                {!CONTACT.email && (
+                  <p className="font-mono text-xs text-white">
+                    Email submission is unavailable until the official CINQCLUB email is configured.
                   </p>
                 )}
-              </div>
-
-              {/* Interactive Enquiry Form */}
-              <div className="pt-6 border-t border-[#191919]/20">
-                {!submitted ? (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <p className="text-xs uppercase tracking-wider text-[#191919]/60">
-                      // input your project brief below
-                    </p>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          htmlFor="contact-name"
-                          className="block text-xs text-[#8F001B] font-semibold mb-1.5"
-                        >
-                          &gt; name:
-                        </label>
-                        <input
-                          id="contact-name"
-                          type="text"
-                          required
-                          value={form.name}
-                          onChange={(e) => setForm({ ...form, name: e.target.value })}
-                          placeholder="your_name"
-                          className="w-full bg-white/75 border border-[#191919]/35 px-3.5 py-2.5 text-sm text-[#191919] placeholder:text-[#191919]/35 focus:outline-none focus:border-[#8F001B]"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="contact-email"
-                          className="block text-xs text-[#8F001B] font-semibold mb-1.5"
-                        >
-                          &gt; email:
-                        </label>
-                        <input
-                          id="contact-email"
-                          type="email"
-                          required
-                          value={form.email}
-                          onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          placeholder="you@company.com"
-                          className="w-full bg-white/75 border border-[#191919]/35 px-3.5 py-2.5 text-sm text-[#191919] placeholder:text-[#191919]/35 focus:outline-none focus:border-[#8F001B]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-requirements"
-                        className="block text-xs text-[#8F001B] font-semibold mb-1.5"
-                      >
-                        &gt; project_requirements:
-                      </label>
-                      <textarea
-                        id="contact-requirements"
-                        rows={3}
-                        required
-                        value={form.requirements}
-                        onChange={(e) => setForm({ ...form, requirements: e.target.value })}
-                        placeholder="scope, timeline, or wild idea..."
-                        className="w-full bg-white/75 border border-[#191919]/35 px-3.5 py-2.5 text-sm text-[#191919] placeholder:text-[#191919]/35 focus:outline-none focus:border-[#8F001B] resize-y"
-                      />
-                    </div>
-
-                    <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
-                      <button
-                        type="submit"
-                        className="bg-[#191919] text-[#F0EBD5] px-5 py-3 text-xs sm:text-sm uppercase tracking-wider hover:bg-[#8F001B] transition-colors cursor-pointer"
-                      >
-                        $ ./dispatch-brief →
-                      </button>
-                      <span className="text-[11px] text-[#191919]/55">
-                        stdout: direct studio response
-                      </span>
-                    </div>
-                  </form>
-                ) : (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-[#191919] text-[#F0EBD5] p-5 space-y-3"
-                  >
-                    <p className="text-[#F0EBD5] font-bold">
-                      ✓ brief compiled for {form.name} ({form.email})
-                    </p>
-                    <p className="text-xs text-[#F0EBD5]/75 leading-relaxed">
-                      &gt; queued for five minds. expect a response soon.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitted(false);
-                        setForm({ name: '', email: '', requirements: '' });
-                      }}
-                      className="border border-[#F0EBD5]/35 px-3 py-1.5 text-xs hover:bg-[#8F001B] hover:border-[#8F001B] transition-colors cursor-pointer"
-                    >
-                      $ ./new-enquiry
-                    </button>
-                  </motion.div>
-                )}
-              </div>
-            </div>
-          </motion.div>
+              </form>
+            </motion.div>
+          </div>
         </div>
-
         <SectionFooter
-          leftLabel="05 — input ~ output"
-          rightLabel="interactive terminal  ·  enquiry"
+          leftLabel="05 — contact"
+          rightLabel="mailto fallback · no fake submission"
           theme="charcoal"
-        />
-      </div>
-
-      {/* 2. LET'S BUILD SOMETHING. Burgundy CTA Banner (Frames 00:55 - 00:57) */}
-      <div
-        data-nav-theme="burgundy"
-        className="w-full bg-grid-burgundy text-[#F0EBD5] border-t border-[#F0EBD5]/15"
-      >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14 py-20 sm:py-28 text-center">
-          <motion.h2
-            initial={{ y: 32, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true, amount: 0.35 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="font-condensed text-[64px] sm:text-[108px] lg:text-[144px] leading-[0.88] uppercase tracking-tight"
-          >
-            LET&apos;S BUILD
-            <br />
-            SOMETHING.
-          </motion.h2>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mt-10"
-          >
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="group inline-flex items-center gap-4 bg-[#F0EBD5] text-[#191919] px-7 sm:px-10 py-4 sm:py-5 font-mono text-sm sm:text-base font-medium hover:bg-[#191919] hover:text-[#F0EBD5] transition-colors duration-200 cursor-pointer"
-            >
-              <span>{copied ? 'copied: hello@cinqclub.example' : 'hello@cinqclub.example'}</span>
-              {copied ? <Check size={16} /> : <span className="transition-transform group-hover:translate-x-1">→</span>}
-            </button>
-          </motion.div>
-        </div>
-
-        <SectionFooter
-          leftLabel="05 — contact()"
-          rightLabel="cinqclub collective"
-          theme="burgundy"
         />
       </div>
     </section>

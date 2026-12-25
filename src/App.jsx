@@ -5,6 +5,7 @@ import HeroSection from './sections/HeroSection';
 import TeamSection from './sections/TeamSection';
 import ServicesSection from './sections/ServicesSection';
 import ProjectsSection from './sections/ProjectsSection';
+import FeedbackSection from './sections/FeedbackSection';
 import ContactSection from './sections/ContactSection';
 import ClosingSection from './sections/ClosingSection';
 
@@ -70,6 +71,7 @@ export default function App() {
         <TeamSection />
         <ServicesSection />
         <ProjectsSection />
+        <FeedbackSection />
         <ContactSection />
       </main>
 

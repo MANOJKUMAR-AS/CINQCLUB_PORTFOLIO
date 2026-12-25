@@ -99,8 +99,8 @@ export default function OpeningIntro({ onComplete }) {
               transition={{ duration: 0.45, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="mt-7 font-condensed text-2xl sm:text-4xl md:text-[42px] tracking-[0.03em] uppercase leading-none"
             >
-              <span className="text-[#191919]">FIVE MINDS. </span>
-              <span className="text-[#8F001B]">ONE EXECUTION.</span>
+              <span className="text-[#191919]">MANY MINDS. </span>
+              <span className="text-[#8F001B]">ONE GOAL.</span>
             </motion.h1>
 
             {/* Thin burgundy rule */}

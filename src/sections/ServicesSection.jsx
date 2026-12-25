@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { SERVICES } from '../data/services';
 import SectionFooter from '../components/SectionFooter';
+import BrandMarquee from '../components/BrandMarquee';
 
 const THEME_CONFIG = {
   burgundy: {
@@ -181,236 +182,93 @@ function ServiceVisual({ type }) {
 }
 
 export default function ServicesSection() {
-  const [expandedService, setExpandedService] = useState(null);
-  const [toggles, setToggles] = useState(() =>
-    Object.fromEntries(SERVICES.map((s) => [s.id, true]))
-  );
-
-  const toggleBranch = (id) => {
-    setToggles((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const [activeServiceId, setActiveServiceId] = useState(null);
+  const activeService = SERVICES.find((service) => service.id === activeServiceId) ?? null;
+  const activeTheme = activeService
+    ? THEME_CONFIG[activeService.theme]
+    : THEME_CONFIG.cream;
 
   return (
     <section id="services" className="w-full overflow-hidden">
-      {/* 1. Diagonal IF / ELSE? Split Intro (Frames 00:27 - 00:28) */}
+      <BrandMarquee theme="burgundy" />
       <div
-        data-nav-theme="burgundy"
-        className="relative min-h-[75vh] w-full bg-[#F0EBD5] overflow-hidden flex items-center justify-center"
+        data-nav-theme={activeService?.theme ?? 'cream'}
+        className={`w-full ${activeTheme.bg} border-t border-current/10`}
       >
-        {/* Left Burgundy Diagonal Polygon */}
-        <motion.div
-          initial={{ x: '-20%', opacity: 0 }}
-          whileInView={{ x: '0%', opacity: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute inset-0 bg-[#8F001B]"
-          style={{ clipPath: 'polygon(0 0, 56% 0, 42% 100%, 0 100%)' }}
-        />
-
-        <div className="relative z-10 w-full max-w-[1440px] px-6 sm:px-12 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55 }}
-            className="text-left md:pl-8"
-          >
-            <span className="font-condensed text-[96px] sm:text-[140px] lg:text-[180px] leading-none text-[#F0EBD5] select-none">
-              IF
-            </span>
-          </motion.div>
-
-          <motion.div
-            initial={{ y: -30, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-            className="text-right md:pr-8"
-          >
-            <span className="font-condensed text-[96px] sm:text-[140px] lg:text-[180px] leading-none text-[#191919] select-none">
-              ELSE?
-            </span>
-          </motion.div>
-        </div>
-
-        {/* Center Comment Tag */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45, delay: 0.25 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 bg-[#191919] text-[#F0EBD5] px-5 py-2 font-mono text-xs sm:text-sm tracking-wide"
-        >
-          // what do you need?
-        </motion.div>
-      </div>
-
-      {/* 2. Conditional Service Panels */}
-      {SERVICES.map((service) => {
-        const theme = THEME_CONFIG[service.theme];
-        const isOn = toggles[service.id];
-
-        return (
-          <div
-            key={service.id}
-            id={`service-${service.id}`}
-            data-nav-theme={service.theme}
-            className={`w-full ${theme.bg} border-t border-current/10`}
-          >
-            <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14 py-16 sm:py-24">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                {/* Left Conditional Code & Headline */}
-                <motion.div
-                  initial={{ opacity: 0, x: -28 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                  className="lg:col-span-7"
-                >
-                  <p className={`font-mono text-sm sm:text-base md:text-lg ${theme.condText}`}>
-                    {service.condition}
-                  </p>
-
-                  <h3 className="mt-4 font-condensed text-[56px] sm:text-[84px] lg:text-[106px] leading-[0.88] uppercase tracking-[-0.01em]">
-                    {service.lines.map((line, i) => (
-                      <span key={i} className="block">
-                        {line}
-                      </span>
-                    ))}
-                  </h3>
-
-                  {/* Closing brace + interactive boolean toggle */}
-                  <div className="mt-8 flex flex-wrap items-center gap-4 font-mono text-sm sm:text-base">
-                    <span className="text-xl sm:text-2xl">{'}'}</span>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleBranch(service.id)}
-                      aria-label={`Toggle ${service.fullTitle} details`}
-                      className={`relative w-14 h-7 p-1 flex items-center transition-colors cursor-pointer ${theme.toggleTrack}`}
-                    >
-                      <motion.span
-                        animate={{ x: isOn ? 28 : 0 }}
-                        transition={{ type: 'spring', stiffness: 450, damping: 28 }}
-                        className={`w-5 h-5 ${theme.toggleKnob}`}
-                      />
-                    </button>
-
-                    <span className="font-bold">{isOn ? 'true' : 'false'}</span>
-                  </div>
-
-                  {/* Expanded summary when toggle is true */}
-                  {isOn && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="mt-6 max-w-xl space-y-3"
-                    >
-                      <p className="font-mono text-xs sm:text-sm opacity-85 leading-relaxed">
-                        {service.summary}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {service.deliverables.map((item) => (
-                          <span
-                            key={item}
-                            className="border border-current/25 px-2.5 py-1 font-mono text-[11px]"
-                          >
-                            {item}
-                          </span>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </motion.div>
-
-                {/* Right Geometric Illustration */}
-                <div className="lg:col-span-5">
-                  <ServiceVisual type={service.visual} />
-                </div>
-              </div>
-            </div>
-
-            {/* Repeated Marquee Strip */}
-            <div className={`w-full overflow-hidden py-2.5 ${theme.marqueeBg} border-y border-current/15`}>
-              <div className="animate-marquee font-condensed text-sm sm:text-base tracking-[0.08em] uppercase">
-                {Array.from({ length: 16 }).map((_, idx) => (
-                  <span key={idx} className="mx-3 whitespace-nowrap">
-                    × {service.fullTitle}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <SectionFooter
-              leftLabel="03 — services.evaluate()"
-              rightLabel={service.condition.replace(' {', '')}
-              theme={service.theme}
-            />
-          </div>
-        );
-      })}
-
-      {/* 3. Services Return Stack (Frames 00:35 - 00:36) */}
-      <div data-nav-theme="cream" className="w-full bg-grid-cream text-[#191919] border-t border-[#191919]/15">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14 py-14 sm:py-20 space-y-3 sm:space-y-4">
-          {SERVICES.map((service, idx) => {
-            const isBurgundy = idx % 2 === 0;
-            const isExpanded = expandedService === service.id;
-
-            return (
-              <motion.div
-                key={service.id}
-                initial={{ x: -30, opacity: 0 }}
-                whileInView={{ x: 0, opacity: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: idx * 0.07 }}
-              >
-                <button
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14 pt-10 sm:pt-14 pb-16 sm:pb-24">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            {SERVICES.map((service, index) => {
+              const isActive = activeService?.id === service.id;
+              return (
+                <motion.button
+                  key={service.id}
                   type="button"
-                  onClick={() => setExpandedService(isExpanded ? null : service.id)}
-                  className={`w-full flex items-center justify-between px-6 sm:px-8 py-5 sm:py-6 text-left transition-transform duration-200 hover:translate-x-1 cursor-pointer ${
-                    isBurgundy
-                      ? 'bg-[#8F001B] text-[#F0EBD5]'
-                      : 'bg-[#191919] text-[#F0EBD5]'
+                  onClick={() => setActiveServiceId(service.id)}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.45, delay: index * 0.08 }}
+                  aria-pressed={isActive}
+                  className={`min-h-32 sm:min-h-40 lg:min-h-44 px-5 sm:px-6 py-5 text-left border transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? 'bg-[#F0EBD5] text-[#191919] border-[#F0EBD5] shadow-[7px_7px_0px_#191919]'
+                      : 'bg-[#191919]/20 text-current border-current/25 hover:border-current/70'
                   }`}
                 >
-                  <span className="font-condensed text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tight leading-none">
+                  <span className="font-mono text-xs sm:text-sm">{service.number}</span>
+                  <span className="mt-4 block font-condensed text-3xl sm:text-4xl lg:text-5xl leading-[0.92] uppercase">
                     {service.fullTitle}
                   </span>
-                  <span
-                    className={`font-mono text-2xl sm:text-3xl transition-transform duration-200 ${
-                      isExpanded ? 'rotate-90' : ''
-                    }`}
-                  >
-                    →
-                  </span>
-                </button>
+                </motion.button>
+              );
+            })}
+          </div>
 
-                {isExpanded && (
-                  <div className="border-x border-b border-[#191919]/20 bg-[#D8D0B8]/50 px-6 py-4 flex flex-wrap items-center justify-between gap-4 font-mono text-xs sm:text-sm">
-                    <span className="max-w-2xl">{service.summary}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const el = document.getElementById(`service-${service.id}`);
-                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }}
-                      className="bg-[#191919] text-[#F0EBD5] px-3 py-1.5 text-xs hover:bg-[#8F001B] transition-colors cursor-pointer"
-                    >
-                      jump_to_branch() ↑
-                    </button>
+          {activeService && (
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeService.id}
+                id={`service-${activeService.id}`}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-12 sm:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
+              >
+                <div className="lg:col-span-7">
+                  <p className={`font-mono text-xs sm:text-sm uppercase tracking-[0.18em] ${activeTheme.condText}`}>
+                    {activeService.number} — CINQCLUB service
+                  </p>
+                  <h3 className="mt-4 font-condensed text-[56px] sm:text-[84px] lg:text-[106px] leading-[0.88] uppercase">
+                    {activeService.lines.map((line) => (
+                      <span key={line} className="block">{line}</span>
+                    ))}
+                  </h3>
+                  <p className="mt-7 max-w-2xl font-mono text-sm sm:text-base leading-relaxed opacity-85">
+                    {activeService.summary}
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {activeService.deliverables.map((item) => (
+                      <span
+                        key={item}
+                        className="border border-current/25 px-3 py-1.5 font-mono text-[11px] sm:text-xs"
+                      >
+                        {item}
+                      </span>
+                    ))}
                   </div>
-                )}
+                </div>
+                <div className="lg:col-span-5">
+                  <ServiceVisual type={activeService.visual} />
+                </div>
               </motion.div>
-            );
-          })}
+            </AnimatePresence>
+          )}
         </div>
-
         <SectionFooter
-          leftLabel="03 — return services;"
-          rightLabel="5 capabilities  ·  click row to inspect"
-          theme="cream"
+          leftLabel="03 — services.select()"
+          rightLabel={activeService ? `${activeService.fullTitle}  ·  active service` : 'select a service'}
+          theme={activeService?.theme ?? 'cream'}
         />
       </div>
     </section>

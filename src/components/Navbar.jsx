@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { label: 'work()', target: 'work', key: 'work' },
-  { label: 'team[]', target: 'team', key: 'team' },
-  { label: 'services', target: 'services', key: 'services' },
-  { label: 'contact', target: 'contact', key: 'contact' },
+  { label: 'HOME', target: 'home', key: 'home' },
+  { label: 'ABOUT', target: 'about', key: 'about' },
+  { label: 'SERVICES', target: 'services', key: 'services' },
+  { label: 'WORK', target: 'work', key: 'work' },
+  { label: 'FEEDBACK', target: 'feedback', key: 'feedback' },
+  { label: 'CONTACT', target: 'contact', key: 'contact' },
 ];
 
 const THEME_CLASSES = {
@@ -34,10 +36,10 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
   const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
-    const sections = ['hero', 'team', 'services', 'work', 'contact'];
+    const sections = ['home', 'about', 'services', 'work', 'feedback', 'contact'];
     const handleScroll = () => {
       const scrollPos = window.scrollY + 140;
-      let current = 'hero';
+      let current = 'home';
       for (const id of sections) {
         const el = document.getElementById(id);
         if (el && el.offsetTop <= scrollPos) {
