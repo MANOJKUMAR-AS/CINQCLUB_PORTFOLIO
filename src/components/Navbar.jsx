@@ -3,7 +3,6 @@ import { Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { label: 'HOME', target: 'home', key: 'home' },
-  { label: 'ABOUT', target: 'about', key: 'about' },
   { label: 'SERVICES', target: 'services', key: 'services' },
   { label: 'WORK', target: 'work', key: 'work' },
   { label: 'FEEDBACK', target: 'feedback', key: 'feedback' },
@@ -36,7 +35,7 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
   const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
-    const sections = ['home', 'about', 'services', 'work', 'feedback', 'contact'];
+    const sections = ['home', 'services', 'work', 'feedback', 'contact'];
     const handleScroll = () => {
       const scrollPos = window.scrollY + 140;
       let current = 'home';

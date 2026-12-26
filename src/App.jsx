@@ -2,20 +2,26 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import OpeningIntro from './sections/OpeningIntro';
 import HeroSection from './sections/HeroSection';
-import TeamSection from './sections/TeamSection';
 import ServicesSection from './sections/ServicesSection';
 import ProjectsSection from './sections/ProjectsSection';
 import FeedbackSection from './sections/FeedbackSection';
 import ContactSection from './sections/ContactSection';
 import ClosingSection from './sections/ClosingSection';
+import ServiceDetailSection from './sections/ServiceDetailSection';
 
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
   const [introKey, setIntroKey] = useState(0);
   const [navTheme, setNavTheme] = useState('cream');
-
+  const [route, setRoute] = useState(window.location.hash);
   const handleIntroComplete = useCallback(() => {
     setIntroDone(true);
+  }, []);
+
+  useEffect(() => {
+    const handleHashChange = () => setRoute(window.location.hash);
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   // Lock body scroll briefly while Opening Intro plays, unless skipped/finished
@@ -53,10 +59,19 @@ export default function App() {
   }, [introDone]);
 
   const handleReplayIntro = () => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setIntroKey((k) => k + 1);
     setIntroDone(false);
   };
+
+  const serviceRoute = route.startsWith('#services/');
+  const serviceId = serviceRoute
+    ? decodeURIComponent(route.slice('#services/'.length)).trim()
+    : null;
+
+  if (serviceRoute) {
+    return <ServiceDetailSection serviceId={serviceId} />;
+  }
 
   return (
     <div className="min-h-screen w-full bg-[#F0EBD5] text-[#191919] relative">
@@ -68,7 +83,6 @@ export default function App() {
 
       <main>
         <HeroSection />
-        <TeamSection />
         <ServicesSection />
         <ProjectsSection />
         <FeedbackSection />

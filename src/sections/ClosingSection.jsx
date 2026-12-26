@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { QRCodeSVG } from 'qrcode.react';
 import TypedLine from '../components/TypedLine';
 
 export default function ClosingSection({ onReplayIntro }) {
+  const [showQr, setShowQr] = useState(false);
+  const clubUrl = typeof window !== 'undefined' ? window.location.href : 'https://cinqclub.com';
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -48,19 +52,50 @@ export default function ClosingSection({ onReplayIntro }) {
 
       {/* Center Official Logo + Slogan + Final Commit */}
       <div className="relative z-10 flex flex-col items-center text-center max-w-xl">
-        <motion.div
+        <motion.button
+          type="button"
+          onClick={() => setShowQr((current) => !current)}
+          aria-label={showQr ? 'Show CINQCLUB logo' : 'Show CINQCLUB QR code'}
+          aria-pressed={showQr}
           initial={{ scale: 0.85, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="w-36 h-36 sm:w-48 sm:h-48"
+          className="relative h-36 w-36 cursor-pointer sm:h-48 sm:w-48"
+          style={{ perspective: '800px' }}
         >
-          <img
-            src="/images/cinqclub-logo.png"
-            alt="CINQCLUB official logo"
-            className="w-full h-full object-contain"
-          />
-        </motion.div>
+          <motion.span
+            animate={{ rotateY: showQr ? 180 : 0 }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-0 block"
+            style={{ transformStyle: 'preserve-3d' }}
+          >
+            <span
+              className="absolute inset-0 flex items-center justify-center"
+              style={{ backfaceVisibility: 'hidden' }}
+            >
+              <img
+                src="/images/cinqclub-logo.png"
+                alt="CINQCLUB official logo"
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <span
+              className="absolute inset-0 flex items-center justify-center border-2 border-[#191919] bg-[#F0EBD5] p-3 shadow-[6px_6px_0px_#8F001B]"
+              style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+            >
+              <QRCodeSVG
+                value={clubUrl}
+                size={150}
+                level="M"
+                marginSize={1}
+                bgColor="#F0EBD5"
+                fgColor="#191919"
+                title="CINQCLUB website QR code"
+              />
+            </span>
+          </motion.span>
+        </motion.button>
 
         <motion.h2
           initial={{ y: 20, opacity: 0 }}

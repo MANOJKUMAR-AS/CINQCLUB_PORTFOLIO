@@ -19,6 +19,7 @@
     color: #191919;
     font-family: "Oswald", sans-serif;
     scroll-behavior: smooth;
+    scroll-padding-top: 72px;
     overflow-x: hidden;
   }
 
@@ -26,6 +27,7 @@
     background-color: #F0EBD5;
     color: #191919;
     overflow-x: hidden;
+    overscroll-behavior-y: contain;
     margin: 0;
   }
 }

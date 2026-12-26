@@ -88,26 +88,14 @@ export default function HeroSection() {
             </div>
 
             {/* Line 2: into digital (   ) */}
-            <div className="flex flex-nowrap items-center gap-x-3 sm:gap-x-8 overflow-hidden">
+            <div className="flex flex-nowrap items-center gap-x-3 sm:gap-x-8">
               <motion.span
                 initial={{ y: '100%', opacity: 0 }}
                 animate={{ y: '0%', opacity: 1 }}
                 transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display font-bold text-[42px] sm:text-[74px] md:text-[88px] xl:text-[106px] leading-[1.05] tracking-[-0.015em] text-[#191919] inline-block whitespace-nowrap"
+                className="font-display font-bold text-[34px] sm:text-[58px] md:text-[68px] xl:text-[86px] leading-[1.05] tracking-[-0.015em] text-[#191919] inline-block whitespace-nowrap"
               >
-                MANY MINDS.
-              </motion.span>
-              <motion.span
-                initial={{ scaleX: 0.5, opacity: 0 }}
-                animate={{ scaleX: [1, 1.12, 1], opacity: 1 }}
-                transition={{
-                  opacity: { duration: 0.5, delay: 0.45 },
-                  scaleX: { duration: 4, delay: 0.5, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="font-mono font-semibold text-[28px] sm:text-[60px] xl:text-[72px] text-[#8F001B] tracking-[0.12em] sm:tracking-[0.22em] leading-none inline-block shrink-0"
-                aria-hidden="true"
-              >
-                (&nbsp;&nbsp;)
+                WE CHANGE SPEECHES
               </motion.span>
             </div>
 
@@ -126,19 +114,9 @@ export default function HeroSection() {
                   transition={{ duration: 0.55, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
                   className="relative z-10 inline-block px-3 sm:px-5 pt-0.5 pb-2.5 sm:pt-1 sm:pb-3.5 font-display font-bold text-[42px] sm:text-[72px] md:text-[86px] xl:text-[104px] leading-[0.98] tracking-[-0.015em] text-[#F0EBD5] whitespace-nowrap"
                 >
-                  ONE GOAL.
+                  TO SITES
                 </motion.span>
               </div>
-
-              <motion.span
-                initial={{ opacity: 0, y: -12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.6 }}
-                className="font-mono font-bold text-[38px] sm:text-[68px] xl:text-[84px] text-[#8F001B] leading-none shrink-0"
-                aria-hidden="true"
-              >
-                ;
-              </motion.span>
             </div>
           </div>
 
