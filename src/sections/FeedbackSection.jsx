@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
 import { REVIEWS } from '../data/feedback';
 import { CONTACT } from '../data/contact';
-import BrandMarquee from '../components/BrandMarquee';
 import SectionFooter from '../components/SectionFooter';
 
 export default function FeedbackSection() {
@@ -39,7 +38,6 @@ export default function FeedbackSection() {
 
   return (
     <section id="feedback" className="w-full overflow-x-clip">
-      <BrandMarquee theme="cream" />
       <div
         data-nav-theme="cream"
         className="w-full bg-grid-cream text-[#191919] border-t border-[#191919]/15"

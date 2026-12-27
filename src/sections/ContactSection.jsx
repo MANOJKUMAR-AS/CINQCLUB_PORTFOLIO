@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { Github, Instagram, Linkedin, Mail } from 'lucide-react';
 import { CONTACT } from '../data/contact';
 import SectionFooter from '../components/SectionFooter';
-import BrandMarquee from '../components/BrandMarquee';
 
 export default function ContactSection({ prefillSubject = '', onPrefillConsumed }) {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
@@ -45,7 +44,6 @@ export default function ContactSection({ prefillSubject = '', onPrefillConsumed 
 
   return (
     <section id="contact" className="w-full overflow-x-clip">
-      <BrandMarquee theme="charcoal" />
       <div
         data-nav-theme="charcoal"
         className="w-full bg-grid-charcoal text-[#F0EBD5] border-t border-[#F0EBD5]/10"

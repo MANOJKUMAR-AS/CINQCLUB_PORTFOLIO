@@ -2,7 +2,7 @@
 
 **Many Minds. One Goal.**
 
-Responsive portfolio website for **CINQCLUB**, built with React 19, Vite 6, Tailwind CSS v4, Framer Motion, and GSAP ScrollTrigger.
+Responsive studio portfolio for **CINQCLUB**, built with React 19, Vite 6, Tailwind CSS v4, Framer Motion, and GSAP ScrollTrigger.
 
 ---
 
@@ -10,7 +10,7 @@ Responsive portfolio website for **CINQCLUB**, built with React 19, Vite 6, Tail
 
 - **React 19** + **Vite 6**
 - **Tailwind CSS v4** (`@tailwindcss/vite`)
-- **Framer Motion** (reveals, transitions, modal & drawer animations)
+- **Framer Motion** (floating pill `clip-path` inversion, spring card physics, reveals, modal & drawer animations)
 - **GSAP + ScrollTrigger** (desktop scroll parallax)
 - **Lucide React** (icons)
 - **qrcode.react** (interactive footer QR code)
@@ -33,23 +33,16 @@ Responsive portfolio website for **CINQCLUB**, built with React 19, Vite 6, Tail
 
 ---
 
-## Sections
+## Sections & Interactions
 
-1. **Opening Intro (`src/sections/OpeningIntro.jsx`)** — Animated five-pillar reveal, `{ CINQCLUB }` logo mark, slogan, typed init line, burgundy wipe transition, `skip_intro()`, and `Escape` key skip. Skipped automatically on deep links and reduced-motion preferences.
-2. **Hero (`src/sections/HeroSection.jsx`)** — Fluid split cream/burgundy layout with headline, code tagline, `RUN PROJECT` and `VIEW SERVICES` CTAs, and framed rotating brand mark.
-3. **Services (`src/sections/ServicesSection.jsx` & `ServiceDetailSection.jsx`)** — Editorial index for **Web Development**, **SEO Analysis & Marketing**, **Editing**, and **Designing**, each routing to `#services/<id>` with deliverables, previous/next navigation, and a pre-filled service request action.
-4. **Projects (`src/sections/ProjectsSection.jsx`)** — Selected work showcase with responsive preview frame and accessible specification modal (`Escape` to close, scroll lock, technologies, and deliverables).
-5. **Feedback (`src/sections/FeedbackSection.jsx`)** — Verified review display (no fictional testimonials) paired with an interactive star-rating `mailto:` feedback form.
-6. **Contact (`src/sections/ContactSection.jsx`)** — Direct contact details, optional social links, and validated `mailto:` enquiry form.
-7. **Closing (`src/sections/ClosingSection.jsx`)** — Interactive logo that flips into a scannable QR code (clean root URL without hash), `return_to_top()`, `replay_intro()`, and copyright strip.
-
----
-
-## Responsive & Cross-Device Support
-
-- **Phones (`320px–639px`)**: Fluid `clamp()` typography, safe-area inset padding for notches, `100svh` / `100dvh` viewport units, 44px+ touch targets, and animated mobile navigation drawer.
-- **Tablets & Mobile Desktop Mode (`640px–1023px`)**: Adaptive grids and horizontal navigation tuned to avoid wrapping or clipping at ~980px desktop-mode viewports; custom pen cursors scoped to fine pointers only (`@media (hover: hover) and (pointer: fine)`).
-- **Laptops & Large Desktops (`1024px–2560px+`)**: Dual-track seamless marquee, balanced max-width containers, and desktop-only GSAP parallax.
+1. **Opening Intro (`src/sections/OpeningIntro.jsx`)** — Five-pillar reveal, `{ CINQCLUB }` logo mark, slogan, typed init line, burgundy wipe transition, `skip_intro()`, and `Escape` key skip. Skipped automatically on deep links and reduced-motion preferences.
+2. **Floating Magnetic Pill Navbar (`src/components/Navbar.jsx`)** — Theme-adaptive pill navigation with spring capsule glide, `clip-path` text inversion, subtle hover magnetism, keyboard arrows (`ArrowLeft`/`ArrowRight`/`Home`/`End`), integrated `ScrollProgress` bar, and mobile drawer.
+3. **Hero (`src/sections/HeroSection.jsx`)** — Editorial split layout with masked headline reveals, honest studio capability strip, and pointer-tilting 3D burgundy star mark with radial glare spotlight.
+4. **Services (`src/sections/ServicesSection.jsx` & `ServiceDetailSection.jsx`)** — Interactive **3D fanned tactile card stack** (click side cards to rotate, center card to stack/fan, pointer tilt & Z-depth parallax, glare sweep) plus a sliding pill **`Card Deck` / `Index View`** switcher, routing to `#services/<id>` with deliverables, previous/next navigation, and pre-filled service request CTA.
+5. **Projects (`src/sections/ProjectsSection.jsx`)** — Draggable layered catalogue card with sliding pill **`Preview` / `Specs` / `Finish`** tabs (palette finish swatches), plus accessible specification modal (`Escape` to close, scroll lock).
+6. **Feedback (`src/sections/FeedbackSection.jsx`)** — Verified review display (no fictional testimonials) paired with an interactive star-rating `mailto:` feedback form.
+7. **Contact (`src/sections/ContactSection.jsx`)** — Direct contact details, optional social links, and validated `mailto:` enquiry form.
+8. **Closing (`src/sections/ClosingSection.jsx`)** — Interactive logo flipping into a scannable QR code (clean root URL without hash), `return_to_top()`, `replay_intro()`, and copyright strip.
 
 ---
 
@@ -66,9 +59,9 @@ CINQCLUB_PORTFOLIO/
 │       └── CINQCLUB concept video.mp4
 ├── src/
 │   ├── components/
-│   │   ├── BrandMarquee.jsx
 │   │   ├── FloatingSymbols.jsx
 │   │   ├── Navbar.jsx
+│   │   ├── ScrollProgress.jsx
 │   │   ├── SectionFooter.jsx
 │   │   └── TypedLine.jsx
 │   ├── data/

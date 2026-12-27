@@ -1,12 +1,49 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import SectionFooter from '../components/SectionFooter';
-import BrandMarquee from '../components/BrandMarquee';
+
+const MODE_TABS = [
+  { id: 'preview', label: 'Preview' },
+  { id: 'specs', label: 'Specs' },
+  { id: 'finish', label: 'Finish' },
+];
+
+// Finish swatches strictly from the CINQCLUB palette
+const FINISH_SWATCHES = [
+  { id: 'beige', label: 'Warm Beige', bg: '#D8D0B8', ink: '#191919', muted: 'rgba(25,25,25,0.68)', line: 'rgba(25,25,25,0.16)', accent: '#8F001B' },
+  { id: 'cream', label: 'Cream Paper', bg: '#F0EBD5', ink: '#191919', muted: 'rgba(25,25,25,0.68)', line: 'rgba(25,25,25,0.16)', accent: '#8F001B' },
+  { id: 'burgundy', label: 'Deep Burgundy', bg: '#7B0314', ink: '#F0EBD5', muted: 'rgba(240,235,213,0.78)', line: 'rgba(240,235,213,0.2)', accent: '#D8C96A' },
+  { id: 'charcoal', label: 'Charcoal', bg: '#222222', ink: '#F0EBD5', muted: 'rgba(240,235,213,0.72)', line: 'rgba(240,235,213,0.16)', accent: '#D8C96A' },
+];
 
 export default function ProjectsSection() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [mode, setMode] = useState('preview'); // 'preview' | 'specs' | 'finish'
+  const [swatchIndex, setSwatchIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
+
+  const tabRefs = useRef([]);
+  const [tabIndicator, setTabIndicator] = useState({ left: 0, width: 0 });
+
+  useLayoutEffect(() => {
+    const idx = MODE_TABS.findIndex((t) => t.id === mode);
+    const btn = tabRefs.current[idx];
+    if (btn) {
+      setTabIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+    }
+  }, [mode]);
+
+  useEffect(() => {
+    const onResize = () => {
+      const idx = MODE_TABS.findIndex((t) => t.id === mode);
+      const btn = tabRefs.current[idx];
+      if (btn) setTabIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [mode]);
 
   useEffect(() => {
     if (!selectedProject) return;
@@ -24,164 +61,376 @@ export default function ProjectsSection() {
     };
   }, [selectedProject]);
 
+  const currentProject = PROJECTS[activeIndex] || PROJECTS[0];
+  const currentFinish = FINISH_SWATCHES[swatchIndex] || FINISH_SWATCHES[0];
+  const cardSurface = mode === 'finish' ? currentFinish : FINISH_SWATCHES[0];
+
+  const cycleProject = (dir) => {
+    if (PROJECTS.length <= 1) return;
+    setActiveIndex((prev) => (prev + dir + PROJECTS.length) % PROJECTS.length);
+  };
+
   return (
     <section id="work" className="w-full overflow-x-clip">
-      <BrandMarquee theme="cream" />
       <div
         data-nav-theme="charcoal"
-        className="w-full bg-grid-charcoal text-[#F0EBD5] py-16 sm:py-24 lg:py-28 text-center border-t border-[#F0EBD5]/15"
-        style={{
-          paddingLeft: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left))',
-          paddingRight: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-right))',
-        }}
+        className="w-full bg-grid-charcoal text-[#F0EBD5] border-t border-[#F0EBD5]/15"
       >
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="font-mono text-xs uppercase tracking-[0.24em] text-[#D8C96A]"
-        >
-          03 — Selected Work
-        </motion.p>
-        <motion.h2
-          initial={{ y: 24, opacity: 0 }}
-          whileInView={{ y: 0, opacity: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.55 }}
-          className="mt-4 font-condensed text-[clamp(3rem,10vw,8.25rem)] leading-[0.92] uppercase"
-        >
-          Our Work
-        </motion.h2>
-        <p className="mt-5 mx-auto max-w-xl font-mono text-xs sm:text-sm leading-relaxed text-[#F0EBD5]/75">
-          Approved case studies, launches, and creative builds from CINQCLUB.
-        </p>
-      </div>
-
-      {PROJECTS.map((project, index) => (
         <div
-          key={project.id}
-          id={`project-${project.id}`}
-          data-nav-theme="charcoal"
-          className="w-full bg-grid-charcoal text-[#F0EBD5] border-t border-[#F0EBD5]/15"
+          className="mx-auto max-w-[1440px] py-16 sm:py-24 lg:py-28"
+          style={{
+            paddingLeft: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left))',
+            paddingRight: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-right))',
+          }}
         >
-          <div
-            className="mx-auto max-w-[1440px] py-14 sm:py-20 lg:py-24"
-            style={{
-              paddingLeft: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left))',
-              paddingRight: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-right))',
-            }}
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-stretch">
-              <motion.div
-                initial={{ opacity: 0, x: index % 2 === 0 ? -24 : 24 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.6 }}
-                className="lg:col-span-7"
+          {/* Section Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <p className="font-mono text-xs uppercase tracking-[0.24em] text-[#D8C96A]">
+                03 — Selected Work
+              </p>
+              <h2 className="mt-3 font-condensed text-[clamp(3rem,9vw,6.75rem)] leading-[0.9] uppercase">
+                Our Work
+              </h2>
+            </motion.div>
+
+            {/* Sliding Pill Mode Switcher (Card-design-02 inspired) */}
+            <div className="flex flex-col sm:items-end gap-2.5">
+              <div
+                role="tablist"
+                aria-label="Project card display mode"
+                className="relative inline-flex w-fit items-center rounded-full border border-[#F0EBD5]/20 bg-[#242424] p-1"
               >
-                <div className="relative h-full min-h-[260px] sm:min-h-[360px] lg:min-h-[420px] overflow-hidden border border-[#F0EBD5]/20 bg-[#D8D0B8] flex items-center justify-center p-6 sm:p-8">
-                  {project.image ? (
-                    <img
-                      src={project.image}
-                      alt={`${project.title} project preview`}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="relative w-full h-full min-h-[210px] border border-dashed border-[#8F001B]/40 flex flex-col items-center justify-center p-6 text-center">
-                      <div aria-hidden="true" className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#8F001B]" />
-                      <div aria-hidden="true" className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#8F001B]" />
-                      <div aria-hidden="true" className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[#8F001B]" />
-                      <div aria-hidden="true" className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#8F001B]" />
-                      <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#8F001B]">
-                        Project preview
-                      </p>
-                      <p className="mt-2 font-condensed text-[clamp(3.5rem,10vw,6.5rem)] leading-none uppercase text-[#191919]/25">
-                        {project.index}
-                      </p>
-                      <p className="mt-3 font-mono text-[11px] text-[#191919]/65 max-w-xs">
-                        Artwork &amp; screenshots will appear here once published.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-
-              <motion.article
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.5, delay: 0.06 }}
-                className="lg:col-span-5 flex flex-col justify-center"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                  <span className="text-[#D8C96A]">{project.index} / CINQCLUB</span>
-                  <span className="bg-[#8F001B] text-[#F0EBD5] px-2.5 py-1 uppercase tracking-[0.08em] text-[10px] sm:text-[11px]">
-                    {project.status}
-                  </span>
-                </div>
-
-                <h3 className="mt-5 font-condensed text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.9] uppercase">
-                  {project.title}
-                </h3>
-
-                <p className="mt-4 font-condensed text-lg sm:text-2xl uppercase text-[#D8C96A] tracking-[0.02em]">
-                  {project.category}
-                </p>
-
-                <p className="mt-3 font-mono text-xs sm:text-sm leading-relaxed text-[#F0EBD5]/80">
-                  {project.description}
-                </p>
-
-                {project.technologies.length > 0 && (
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {project.technologies.map((technology) => (
-                      <span
-                        key={technology}
-                        className="border border-[#F0EBD5]/25 px-2.5 py-1 font-mono text-[11px] text-[#F0EBD5]/90"
-                      >
-                        {technology}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-3">
-                  {project.link ? (
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex min-h-[46px] items-center gap-2 bg-[#F0EBD5] text-[#191919] px-5 py-3 font-mono text-xs uppercase tracking-[0.1em] hover:bg-[#8F001B] hover:text-[#F0EBD5] transition-colors"
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 bottom-1 left-0 rounded-full bg-[#F0EBD5] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{
+                    width: `${tabIndicator.width}px`,
+                    transform: `translateX(${tabIndicator.left}px)`,
+                  }}
+                />
+                {MODE_TABS.map((tab, i) => {
+                  const selected = mode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      ref={(el) => {
+                        tabRefs.current[i] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setMode(tab.id)}
+                      className={`relative z-10 min-h-[34px] rounded-full px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer ${
+                        selected ? 'text-[#191919]' : 'text-[#F0EBD5]/75 hover:text-[#F0EBD5]'
+                      }`}
                     >
-                      View project <ArrowUpRight size={14} />
-                    </a>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    className="inline-flex min-h-[46px] items-center gap-2 border border-[#F0EBD5] px-5 py-3 font-mono text-xs uppercase tracking-[0.1em] hover:bg-[#F0EBD5] hover:text-[#191919] transition-colors cursor-pointer"
-                  >
-                    Project details <ArrowUpRight size={14} />
-                  </button>
-                </div>
-
-                {!project.link && (
-                  <p className="mt-3 font-mono text-[11px] text-[#F0EBD5]/55">
-                    Live link will appear once approved.
-                  </p>
-                )}
-              </motion.article>
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="font-mono text-[11px] text-[#F0EBD5]/60">
+                Drag card gently or switch modes to inspect specs
+              </p>
             </div>
           </div>
 
-          <SectionFooter
-            leftLabel={`03 — project(${project.index})`}
-            rightLabel={`${project.title}  ·  ${project.status}`}
-            theme="charcoal"
-          />
+          {/* Interactive Layered Catalogue Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left: Draggable Layered Deck (Card-design-02 inspired) */}
+            <div className="lg:col-span-6 flex flex-col items-center">
+              <div className="relative w-full max-w-[440px] min-h-[420px] sm:min-h-[460px] flex items-center justify-center">
+                {/* Subtle back stacked layers for tactile depth */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-3 sm:inset-x-4 inset-y-2 rounded-[26px] border border-[#F0EBD5]/12 bg-[#252525]"
+                  style={{ transform: 'rotate(4.5deg) translate(10px, -6px) scale(0.95)' }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-2 inset-y-1 rounded-[26px] border border-[#F0EBD5]/14 bg-[#2d2d2d]"
+                  style={{ transform: 'rotate(-3.5deg) translate(-8px, -4px) scale(0.97)' }}
+                />
+
+                {/* Draggable front catalogue card */}
+                <motion.article
+                  key={currentProject.id}
+                  drag
+                  dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
+                  dragElastic={0.28}
+                  whileDrag={{ scale: 1.02, rotate: -1.5, cursor: 'grabbing' }}
+                  onDragEnd={(_, info) => {
+                    if (Math.abs(info.offset.x) > 90) {
+                      cycleProject(info.offset.x < 0 ? 1 : -1);
+                    }
+                  }}
+                  initial={{ opacity: 0, y: 20, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                  className="relative z-10 w-full min-h-[400px] sm:min-h-[440px] rounded-[26px] p-5 sm:p-6 flex flex-col gap-4 border cursor-grab select-none shadow-[0_26px_60px_-20px_rgba(0,0,0,0.72)] transition-colors duration-300"
+                  style={{
+                    backgroundColor: cardSurface.bg,
+                    color: cardSurface.ink,
+                    borderColor: cardSurface.line,
+                  }}
+                >
+                  {/* Top meta row */}
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
+                    <span style={{ color: cardSurface.muted }}>
+                      {currentProject.category}
+                    </span>
+                    <span style={{ color: cardSurface.accent }} className="font-semibold">
+                      {currentProject.index}
+                    </span>
+                  </div>
+
+                  {/* Animated inner stage switching smoothly between Preview / Specs / Finish */}
+                  <div className="relative flex-1 min-h-[240px]">
+                    <AnimatePresence mode="wait">
+                      {mode === 'preview' && (
+                        <motion.div
+                          key="stage-preview"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute inset-0 rounded-[16px] overflow-hidden border flex flex-col items-center justify-center p-6 text-center"
+                          style={{
+                            borderColor: cardSurface.line,
+                            backgroundColor:
+                              cardSurface.id === 'charcoal' || cardSurface.id === 'burgundy'
+                                ? 'rgba(255,255,255,0.06)'
+                                : 'rgba(25,25,25,0.04)',
+                          }}
+                        >
+                          {currentProject.image ? (
+                            <img
+                              src={currentProject.image}
+                              alt={`${currentProject.title} preview`}
+                              draggable={false}
+                              className="w-full h-full object-cover rounded-[12px]"
+                            />
+                          ) : (
+                            <div className="relative w-full h-full border border-dashed flex flex-col items-center justify-center p-5" style={{ borderColor: cardSurface.accent }}>
+                              <p className="font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: cardSurface.accent }}>
+                                Case Study Slot
+                              </p>
+                              <p className="mt-2 font-condensed text-[clamp(3.2rem,9vw,5.5rem)] leading-none opacity-25">
+                                {currentProject.index}
+                              </p>
+                              <p className="mt-2 font-mono text-[11px] max-w-[220px]" style={{ color: cardSurface.muted }}>
+                                Screenshots &amp; live preview will appear once approved.
+                              </p>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+
+                      {mode === 'specs' && (
+                        <motion.div
+                          key="stage-specs"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute inset-0 flex flex-col justify-center gap-3 font-mono text-xs"
+                        >
+                          {[
+                            ['Status', currentProject.status],
+                            ['Category', currentProject.category],
+                            ['Command', currentProject.command || '—'],
+                            ['Year', currentProject.year || 'Pending'],
+                          ].map(([label, value]) => (
+                            <div
+                              key={label}
+                              className="flex items-center justify-between gap-3 pb-2.5 border-b"
+                              style={{ borderColor: cardSurface.line }}
+                            >
+                              <span style={{ color: cardSurface.muted }}>{label}</span>
+                              <span className="font-semibold text-right">{value}</span>
+                            </div>
+                          ))}
+                          <p className="pt-1 text-[11px] leading-relaxed" style={{ color: cardSurface.muted }}>
+                            {currentProject.description}
+                          </p>
+                        </motion.div>
+                      )}
+
+                      {mode === 'finish' && (
+                        <motion.div
+                          key="stage-finish"
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute inset-0 flex flex-col items-center justify-center text-center gap-4 p-4"
+                        >
+                          <p className="font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: cardSurface.accent }}>
+                            Surface Finish Preview
+                          </p>
+                          <p className="font-condensed text-3xl sm:text-4xl uppercase leading-none">
+                            {currentFinish.label}
+                          </p>
+                          <div className="flex items-center gap-3 pt-1">
+                            {FINISH_SWATCHES.map((swatch, idx) => (
+                              <button
+                                key={swatch.id}
+                                type="button"
+                                aria-label={`Preview ${swatch.label} finish`}
+                                aria-pressed={idx === swatchIndex}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSwatchIndex(idx);
+                                }}
+                                className={`h-8 w-8 rounded-full border transition-transform hover:scale-110 cursor-pointer ${
+                                  idx === swatchIndex ? 'scale-110' : ''
+                                }`}
+                                style={{
+                                  backgroundColor: swatch.bg,
+                                  borderColor: 'rgba(128,128,128,0.45)',
+                                  outline: idx === swatchIndex ? `2px solid ${currentFinish.ink}` : 'none',
+                                  outlineOffset: '3px',
+                                }}
+                              />
+                            ))}
+                          </div>
+                          <p className="font-mono text-[11px]" style={{ color: cardSurface.muted }}>
+                            Tap any CINQCLUB palette finish above.
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Bottom card title row */}
+                  <div className="flex items-center justify-between gap-3 pt-2 border-t" style={{ borderColor: cardSurface.line }}>
+                    <h3 className="font-condensed text-xl sm:text-2xl uppercase leading-none truncate">
+                      {currentProject.title}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedProject(currentProject);
+                      }}
+                      aria-label={`Inspect ${currentProject.title}`}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-110 cursor-pointer"
+                      style={{ backgroundColor: cardSurface.accent, color: cardSurface.bg }}
+                    >
+                      <ArrowUpRight size={15} />
+                    </button>
+                  </div>
+                </motion.article>
+              </div>
+
+              {/* Deck Navigation Row */}
+              <div className="mt-6 flex items-center gap-3 rounded-full border border-[#F0EBD5]/20 bg-[#242424] px-3 py-1.5 font-mono text-xs">
+                <button
+                  type="button"
+                  disabled={PROJECTS.length <= 1}
+                  onClick={() => cycleProject(-1)}
+                  aria-label="Previous project"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#F0EBD5] hover:text-[#191919] transition-colors disabled:opacity-35 cursor-pointer disabled:cursor-default"
+                >
+                  <ArrowLeft size={14} />
+                </button>
+                <span className="tabular-nums text-[#F0EBD5]/85 px-1">
+                  {currentProject.index} / {String(PROJECTS.length).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  disabled={PROJECTS.length <= 1}
+                  onClick={() => cycleProject(1)}
+                  aria-label="Next project"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#F0EBD5] hover:text-[#191919] transition-colors disabled:opacity-35 cursor-pointer disabled:cursor-default"
+                >
+                  <ArrowRight size={14} />
+                </button>
+              </div>
+            </div>
+
+            {/* Right: Project Editorial Details */}
+            <motion.div
+              key={`${currentProject.id}-meta`}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 space-y-5"
+            >
+              <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+                <span className="text-[#D8C96A]">{currentProject.index} / CINQCLUB</span>
+                <span className="rounded-full bg-[#8F001B] text-[#F0EBD5] px-3 py-1 uppercase tracking-[0.08em] text-[10px]">
+                  {currentProject.status}
+                </span>
+              </div>
+
+              <h3 className="font-condensed text-[clamp(2.6rem,6.5vw,5rem)] leading-[0.9] uppercase">
+                {currentProject.title}
+              </h3>
+
+              <p className="font-condensed text-xl sm:text-2xl uppercase text-[#D8C96A] tracking-[0.02em]">
+                {currentProject.category}
+              </p>
+
+              <p className="max-w-xl font-mono text-xs sm:text-sm leading-relaxed text-[#F0EBD5]/80">
+                {currentProject.description}
+              </p>
+
+              {currentProject.technologies.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {currentProject.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-full border border-[#F0EBD5]/22 px-3 py-1 font-mono text-[11px] text-[#F0EBD5]/90"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3 pt-3">
+                {currentProject.link && (
+                  <a
+                    href={currentProject.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#F0EBD5] text-[#191919] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:bg-[#8F001B] hover:text-[#F0EBD5] transition-colors"
+                  >
+                    View Live <ArrowUpRight size={14} />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(currentProject)}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#F0EBD5]/40 px-6 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:bg-[#F0EBD5] hover:text-[#191919] transition-all active:scale-[0.97] cursor-pointer"
+                >
+                  Project Details <ArrowUpRight size={14} />
+                </button>
+              </div>
+
+              {!currentProject.link && (
+                <p className="font-mono text-[11px] text-[#F0EBD5]/55">
+                  Live link will appear once approved and published.
+                </p>
+              )}
+            </motion.div>
+          </div>
         </div>
-      ))}
+
+        <SectionFooter
+          leftLabel="03 — selected.work"
+          rightLabel={`${currentProject.title}  ·  ${currentProject.status}`}
+          theme="charcoal"
+        />
+      </div>
 
       {/* Accessible Responsive Project Details Modal */}
       <AnimatePresence>
@@ -197,37 +446,37 @@ export default function ProjectsSection() {
               initial={{ y: 20, scale: 0.96 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 14, scale: 0.96 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-2xl max-h-[88dvh] overflow-y-auto bg-[#F0EBD5] text-[#191919] border-2 border-[#191919] shadow-[6px_6px_0px_#8F001B] sm:shadow-[12px_12px_0px_#8F001B]"
+              className="w-full max-w-2xl max-h-[88dvh] overflow-y-auto rounded-[24px] bg-[#F0EBD5] text-[#191919] border border-[#191919]/20 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)]"
               role="dialog"
               aria-modal="true"
               aria-labelledby="project-modal-title"
             >
-              <div className="sticky top-0 z-10 bg-[#D8D0B8] border-b border-[#191919] px-5 py-3 flex items-center justify-between gap-4">
-                <span className="font-mono text-xs font-bold uppercase tracking-[0.1em]">
+              <div className="sticky top-0 z-10 bg-[#D8D0B8] border-b border-[#191919]/15 px-6 py-4 flex items-center justify-between gap-4">
+                <span className="font-mono text-xs font-bold uppercase tracking-[0.12em]">
                   project.spec — {selectedProject.index}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
                   aria-label="Close project details"
-                  className="inline-flex h-9 w-9 items-center justify-center border border-[#191919]/30 hover:bg-[#191919] hover:text-[#F0EBD5] transition-colors cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#191919]/25 hover:bg-[#191919] hover:text-[#F0EBD5] transition-colors cursor-pointer"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="p-5 sm:p-8 space-y-5">
+              <div className="p-6 sm:p-8 space-y-5">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em]">
-                  <span className="bg-[#8F001B] text-[#F0EBD5] px-2.5 py-1">
+                  <span className="rounded-full bg-[#8F001B] text-[#F0EBD5] px-3 py-1">
                     {selectedProject.status}
                   </span>
-                  <span className="border border-[#191919]/30 px-2.5 py-1">
+                  <span className="rounded-full border border-[#191919]/25 px-3 py-1">
                     {selectedProject.category}
                   </span>
                   {selectedProject.year && (
-                    <span className="border border-[#191919]/30 px-2.5 py-1">
+                    <span className="rounded-full border border-[#191919]/25 px-3 py-1">
                       {selectedProject.year}
                     </span>
                   )}
@@ -253,7 +502,7 @@ export default function ProjectsSection() {
                       {selectedProject.technologies.map((tech) => (
                         <span
                           key={tech}
-                          className="border border-[#191919]/25 bg-[#D8D0B8]/50 px-2.5 py-1 font-mono text-xs"
+                          className="rounded-full border border-[#191919]/25 bg-[#D8D0B8]/50 px-3 py-1 font-mono text-xs"
                         >
                           {tech}
                         </span>
@@ -271,7 +520,7 @@ export default function ProjectsSection() {
                       {selectedProject.deliverables.map((item) => (
                         <li
                           key={item}
-                          className="flex items-center gap-2 border border-[#191919]/15 bg-[#D8D0B8]/35 px-3 py-2"
+                          className="flex items-center gap-2 rounded-xl border border-[#191919]/12 bg-[#D8D0B8]/40 px-3.5 py-2.5"
                         >
                           <span className="text-[#8F001B] font-bold">▸</span>
                           <span>{item}</span>
@@ -287,7 +536,7 @@ export default function ProjectsSection() {
                       href={selectedProject.link}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-2 bg-[#8F001B] text-[#F0EBD5] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:bg-[#191919] transition-colors"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#8F001B] text-[#F0EBD5] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:bg-[#191919] transition-colors"
                     >
                       Open live project <ArrowUpRight size={14} />
                     </a>
@@ -295,7 +544,7 @@ export default function ProjectsSection() {
                   <button
                     type="button"
                     onClick={() => setSelectedProject(null)}
-                    className="inline-flex min-h-[44px] items-center border border-[#191919] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:bg-[#191919] hover:text-[#F0EBD5] transition-colors cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-[#191919] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.1em] hover:bg-[#191919] hover:text-[#F0EBD5] transition-colors cursor-pointer"
                   >
                     Close
                   </button>

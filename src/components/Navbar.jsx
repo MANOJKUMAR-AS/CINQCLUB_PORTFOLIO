@@ -1,58 +1,124 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
+import ScrollProgress from './ScrollProgress';
 
 const NAV_LINKS = [
-  { label: 'HOME', target: 'home', key: 'home', num: '01' },
-  { label: 'SERVICES', target: 'services', key: 'services', num: '02' },
-  { label: 'WORK', target: 'work', key: 'work', num: '03' },
-  { label: 'FEEDBACK', target: 'feedback', key: 'feedback', num: '04' },
-  { label: 'CONTACT', target: 'contact', key: 'contact', num: '05' },
+  { label: 'Home', target: 'home', key: 'home', num: '01' },
+  { label: 'Services', target: 'services', key: 'services', num: '02' },
+  { label: 'Work', target: 'work', key: 'work', num: '03' },
+  { label: 'Feedback', target: 'feedback', key: 'feedback', num: '04' },
+  { label: 'Contact', target: 'contact', key: 'contact', num: '05' },
 ];
 
+// Preserves exact CINQCLUB palette across all 3 section moods
 const THEME_CLASSES = {
   cream: {
-    bar: 'bg-[#F0EBD5]/95 text-[#191919] border-[#191919]/20',
-    link: 'text-[#191919]/75 hover:text-[#8F001B]',
-    active: 'text-[#8F001B]',
-    indicator: 'bg-[#8F001B]',
-    mobileBg: 'bg-[#F0EBD5] text-[#191919] border-[#191919]/20',
+    pillFrame:
+      'bg-[#F0EBD5]/88 text-[#191919] border-[#191919]/15 shadow-[0_14px_34px_-18px_rgba(25,25,25,0.28),inset_0_1px_0_rgba(255,255,255,0.65)]',
+    brandText: 'text-[#191919]',
+    mutedLink: 'text-[#191919]/65 hover:text-[#191919]',
+    capsule: 'bg-[#191919]',
+    activeInk: 'text-[#F0EBD5]',
+    cta: 'bg-[#8F001B] text-[#F0EBD5] hover:bg-[#191919]',
+    logoWrap: 'bg-[#F0EBD5] border-[#191919]/20',
+    mobileBar: 'bg-[#F0EBD5]/95 text-[#191919] border-[#191919]/15',
+    mobileBg: 'bg-[#F0EBD5] text-[#191919] border-[#191919]/15',
     mobileItem: 'border-[#191919]/12 hover:bg-[#191919] hover:text-[#F0EBD5]',
     mobileActive: 'bg-[#8F001B] text-[#F0EBD5]',
-    logoBorder: 'border-[#191919]/25 bg-[#F0EBD5]',
   },
   burgundy: {
-    bar: 'bg-[#8F001B]/95 text-[#F0EBD5] border-[#F0EBD5]/20',
-    link: 'text-[#F0EBD5]/80 hover:text-white',
-    active: 'text-white',
-    indicator: 'bg-[#F0EBD5]',
-    mobileBg: 'bg-[#8F001B] text-[#F0EBD5] border-[#F0EBD5]/20',
+    pillFrame:
+      'bg-[#7B0314]/86 text-[#F0EBD5] border-[#F0EBD5]/20 shadow-[0_16px_38px_-18px_rgba(25,25,25,0.55),inset_0_1px_0_rgba(240,235,213,0.16)]',
+    brandText: 'text-[#F0EBD5]',
+    mutedLink: 'text-[#F0EBD5]/72 hover:text-[#F0EBD5]',
+    capsule: 'bg-[#F0EBD5]',
+    activeInk: 'text-[#8F001B]',
+    cta: 'bg-[#F0EBD5] text-[#191919] hover:bg-[#D8C96A]',
+    logoWrap: 'bg-[#F0EBD5] border-[#F0EBD5]/30',
+    mobileBar: 'bg-[#8F001B]/95 text-[#F0EBD5] border-[#F0EBD5]/20',
+    mobileBg: 'bg-[#7B0314] text-[#F0EBD5] border-[#F0EBD5]/20',
     mobileItem: 'border-[#F0EBD5]/15 hover:bg-[#F0EBD5] hover:text-[#8F001B]',
     mobileActive: 'bg-[#F0EBD5] text-[#8F001B]',
-    logoBorder: 'border-[#F0EBD5]/30 bg-[#F0EBD5]',
   },
   charcoal: {
-    bar: 'bg-[#191919]/95 text-[#F0EBD5] border-[#F0EBD5]/15',
-    link: 'text-[#F0EBD5]/75 hover:text-white',
-    active: 'text-white',
-    indicator: 'bg-[#F0EBD5]',
+    pillFrame:
+      'bg-[#191919]/88 text-[#F0EBD5] border-[#F0EBD5]/16 shadow-[0_16px_38px_-18px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(240,235,213,0.1)]',
+    brandText: 'text-[#F0EBD5]',
+    mutedLink: 'text-[#F0EBD5]/68 hover:text-[#F0EBD5]',
+    capsule: 'bg-[#F0EBD5]',
+    activeInk: 'text-[#191919]',
+    cta: 'bg-[#8F001B] text-[#F0EBD5] hover:bg-[#F0EBD5] hover:text-[#191919]',
+    logoWrap: 'bg-[#F0EBD5] border-[#F0EBD5]/25',
+    mobileBar: 'bg-[#191919]/95 text-[#F0EBD5] border-[#F0EBD5]/15',
     mobileBg: 'bg-[#191919] text-[#F0EBD5] border-[#F0EBD5]/15',
     mobileItem: 'border-[#F0EBD5]/12 hover:bg-[#F0EBD5] hover:text-[#191919]',
     mobileActive: 'bg-[#8F001B] text-[#F0EBD5]',
-    logoBorder: 'border-[#F0EBD5]/25 bg-[#F0EBD5]',
   },
 };
 
 export default function Navbar({ activeTheme = 'cream', visible = true }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [pillRect, setPillRect] = useState({ left: 0, width: 0, right: 0, ready: false });
 
+  const stageRef = useRef(null);
+  const itemRefs = useRef([]);
+
+  const activeIdx = Math.max(
+    0,
+    NAV_LINKS.findIndex((item) => item.target === activeSection)
+  );
+
+  // Measure active link inside floating pill for crisp capsule + clip-path text inversion
+  const measurePill = useCallback(() => {
+    const stageEl = stageRef.current;
+    const targetEl = itemRefs.current[activeIdx];
+    if (!stageEl || !targetEl) return;
+
+    const stageW = stageEl.offsetWidth;
+    const left = targetEl.offsetLeft;
+    const width = targetEl.offsetWidth;
+    const right = Math.max(0, stageW - (left + width));
+
+    // Subtle magnetic lean toward hovered neighbor (desktop fine pointer only)
+    let magnetOffset = 0;
+    if (hoveredIdx !== null && hoveredIdx !== activeIdx) {
+      const hoverEl = itemRefs.current[hoveredIdx];
+      if (hoverEl) {
+        const activeCenter = left + width / 2;
+        const hoverCenter = hoverEl.offsetLeft + hoverEl.offsetWidth / 2;
+        magnetOffset = Math.max(-7, Math.min(7, (hoverCenter - activeCenter) * 0.08));
+      }
+    }
+
+    setPillRect({
+      left: Math.max(0, left + magnetOffset),
+      width,
+      right: Math.max(0, right - magnetOffset),
+      ready: true,
+    });
+  }, [activeIdx, hoveredIdx]);
+
+  useLayoutEffect(() => {
+    measurePill();
+  }, [measurePill, visible]);
+
+  useEffect(() => {
+    window.addEventListener('resize', measurePill);
+    return () => window.removeEventListener('resize', measurePill);
+  }, [measurePill]);
+
+  // Track active section and scrolled elevation
   useEffect(() => {
     const sections = NAV_LINKS.map((item) => item.target);
     let ticking = false;
 
     const updateActive = () => {
-      const scrollPos = window.scrollY + 140;
+      setScrolled(window.scrollY > 24);
+      const scrollPos = window.scrollY + 150;
       let current = 'home';
       for (const id of sections) {
         const el = document.getElementById(id);
@@ -60,7 +126,6 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
           current = id;
         }
       }
-      // If near the very bottom of the page, highlight Contact
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
         current = 'contact';
       }
@@ -91,6 +156,7 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
 
   const scrollToSection = useCallback((id) => {
     setMobileOpen(false);
+    setActiveSection(id);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -102,126 +168,230 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
     }
   }, []);
 
+  // Keyboard arrow navigation inside the pill bar (Navigation-Bar-8 inspired)
+  const handleNavKeyDown = (event, idx) => {
+    let nextIdx = null;
+    if (event.key === 'ArrowRight') nextIdx = (idx + 1) % NAV_LINKS.length;
+    if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + NAV_LINKS.length) % NAV_LINKS.length;
+    if (event.key === 'Home') nextIdx = 0;
+    if (event.key === 'End') nextIdx = NAV_LINKS.length - 1;
+    if (nextIdx !== null) {
+      event.preventDefault();
+      itemRefs.current[nextIdx]?.focus();
+      scrollToSection(NAV_LINKS[nextIdx].target);
+    }
+  };
+
   const theme = THEME_CLASSES[activeTheme] || THEME_CLASSES.cream;
 
   return (
     <>
+      <ScrollProgress theme={activeTheme} />
+
       <header
-        className={`fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-md transition-all duration-300 safe-pt ${
-          theme.bar
-        } ${visible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'}`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 safe-pt ${
+          visible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+        }`}
       >
+        {/* Desktop / Tablet-Landscape Floating Pill Navigation */}
         <div
-          className="mx-auto flex h-14 sm:h-16 max-w-[1600px] items-center justify-between gap-4"
+          className={`hidden md:flex mx-auto max-w-[1600px] items-center justify-between gap-4 transition-all duration-300 ${
+            scrolled ? 'py-2.5' : 'py-3.5'
+          }`}
           style={{
-            paddingLeft: 'max(1rem, env(safe-area-inset-left))',
-            paddingRight: 'max(1rem, env(safe-area-inset-right))',
+            paddingLeft: 'max(1.25rem, clamp(1.25rem, 3vw, 2.5rem), env(safe-area-inset-left))',
+            paddingRight: 'max(1.25rem, clamp(1.25rem, 3vw, 2.5rem), env(safe-area-inset-right))',
           }}
         >
+          {/* Left brand badge */}
           <button
             type="button"
             onClick={() => scrollToSection('home')}
-            className="group flex shrink-0 items-center gap-2.5 text-left cursor-pointer min-h-[44px] pr-2"
+            className={`group flex shrink-0 items-center gap-2.5 rounded-full border pl-1.5 pr-4 py-1.5 backdrop-blur-xl transition-all duration-300 cursor-pointer ${theme.pillFrame}`}
             aria-label="CINQCLUB Home"
           >
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center p-0.5 border transition-transform duration-200 group-hover:scale-105 ${theme.logoBorder}`}>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border p-1 transition-transform duration-300 group-hover:rotate-6 ${theme.logoWrap}`}>
               <img
                 src="/images/cinqclub-logo.png"
                 alt="CINQCLUB official logo"
                 className="h-full w-full object-contain"
               />
             </span>
-            <span className="font-condensed text-lg sm:text-xl tracking-[0.04em] uppercase leading-none whitespace-nowrap">
-              CINQCLUB<sup className="text-[10px] ml-0.5">®</sup>
+            <span className={`font-condensed text-base lg:text-lg tracking-[0.04em] uppercase leading-none whitespace-nowrap ${theme.brandText}`}>
+              CINQCLUB<sup className="text-[9px] ml-0.5">®</sup>
             </span>
           </button>
 
-          {/* Desktop & Tablet-Landscape / Mobile-Desktop-Mode Navigation */}
+          {/* Center Floating Magnetic Pill with clip-path text inversion */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-5 lg:gap-9 xl:gap-11 font-mono text-[11px] lg:text-xs tracking-[0.08em]"
+            onMouseLeave={() => setHoveredIdx(null)}
+            className={`relative inline-flex items-center rounded-full border p-1.5 backdrop-blur-xl transition-all duration-300 ${theme.pillFrame}`}
           >
-            {NAV_LINKS.map((item) => {
-              const isActive = activeSection === item.target;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => scrollToSection(item.target)}
-                  aria-current={isActive ? 'location' : undefined}
-                  className={`relative py-2.5 whitespace-nowrap cursor-pointer transition-colors duration-200 ${
-                    isActive ? theme.active : theme.link
-                  }`}
+            <div ref={stageRef} className="relative inline-flex items-center">
+              {/* Sliding spring pill capsule */}
+              {pillRect.ready && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={false}
+                  animate={{
+                    x: pillRect.left,
+                    width: pillRect.width,
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 430,
+                    damping: 33,
+                    mass: 0.7,
+                  }}
+                  className={`absolute top-0 bottom-0 left-0 rounded-full pointer-events-none ${theme.capsule}`}
+                />
+              )}
+
+              {/* Base muted link layer */}
+              <ul className="relative flex items-center gap-0.5 lg:gap-1 font-mono text-[11px] lg:text-xs tracking-[0.04em]">
+                {NAV_LINKS.map((item, idx) => (
+                  <li key={item.key} className="flex">
+                    <button
+                      ref={(el) => {
+                        itemRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      onClick={() => scrollToSection(item.target)}
+                      onMouseEnter={() => setHoveredIdx(idx)}
+                      onKeyDown={(e) => handleNavKeyDown(e, idx)}
+                      aria-current={activeSection === item.target ? 'location' : undefined}
+                      className={`relative z-10 inline-flex min-h-[34px] items-center rounded-full px-3.5 lg:px-4 whitespace-nowrap transition-colors duration-200 cursor-pointer ${theme.mutedLink}`}
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Inverted high-contrast text layer clipped cleanly to the moving pill */}
+              {pillRect.ready && (
+                <motion.ul
+                  aria-hidden="true"
+                  initial={false}
+                  animate={{
+                    clipPath: `inset(0 ${pillRect.right}px 0 ${pillRect.left}px round 999px)`,
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 430,
+                    damping: 33,
+                    mass: 0.7,
+                  }}
+                  className={`pointer-events-none absolute inset-0 z-20 flex items-center gap-0.5 lg:gap-1 font-mono text-[11px] lg:text-xs tracking-[0.04em] ${theme.activeInk}`}
                 >
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-active-underline"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className={`absolute left-0 right-0 bottom-1 h-[2px] ${theme.indicator}`}
-                    />
-                  )}
-                </button>
-              );
-            })}
+                  {NAV_LINKS.map((item) => (
+                    <li key={item.key} className="flex">
+                      <span className="inline-flex min-h-[34px] items-center px-3.5 lg:px-4 whitespace-nowrap">
+                        {item.label}
+                      </span>
+                    </li>
+                  ))}
+                </motion.ul>
+              )}
+            </div>
           </nav>
 
-          {/* Mobile menu toggle (44x44 touch target) */}
+          {/* Right compact studio CTA */}
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center h-11 w-11 -mr-1.5 cursor-pointer"
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
+            onClick={() => scrollToSection('contact')}
+            className={`hidden lg:inline-flex shrink-0 min-h-[40px] items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.1em] transition-all duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap ${theme.cta}`}
           >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            <span>Start Project</span>
+            <ArrowUpRight size={14} />
           </button>
         </div>
 
-        {/* Animated Mobile drawer */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              id="mobile-nav-drawer"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className={`md:hidden overflow-hidden border-t ${theme.mobileBg}`}
+        {/* Mobile Header (<768px) */}
+        <div
+          className={`md:hidden border-b backdrop-blur-xl transition-all duration-300 ${theme.mobileBar}`}
+        >
+          <div
+            className="flex h-14 items-center justify-between gap-3"
+            style={{
+              paddingLeft: 'max(1rem, env(safe-area-inset-left))',
+              paddingRight: 'max(1rem, env(safe-area-inset-right))',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => scrollToSection('home')}
+              className="flex min-h-[44px] items-center gap-2.5 cursor-pointer"
+              aria-label="CINQCLUB Home"
             >
-              <nav
-                aria-label="Mobile navigation"
-                className="flex flex-col font-mono text-sm safe-pb"
-                style={{
-                  paddingLeft: 'max(1rem, env(safe-area-inset-left))',
-                  paddingRight: 'max(1rem, env(safe-area-inset-right))',
-                }}
+              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border p-0.5 ${theme.logoWrap}`}>
+                <img
+                  src="/images/cinqclub-logo.png"
+                  alt="CINQCLUB official logo"
+                  className="h-full w-full object-contain"
+                />
+              </span>
+              <span className="font-condensed text-lg tracking-[0.04em] uppercase leading-none">
+                CINQCLUB<sup className="text-[9px] ml-0.5">®</sup>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="inline-flex h-11 w-11 -mr-1.5 items-center justify-center rounded-full cursor-pointer"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+            >
+              {mobileOpen ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {mobileOpen && (
+              <motion.div
+                id="mobile-nav-drawer"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className={`overflow-hidden border-t ${theme.mobileBg}`}
               >
-                {NAV_LINKS.map((item) => {
-                  const isActive = activeSection === item.target;
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => scrollToSection(item.target)}
-                      aria-current={isActive ? 'location' : undefined}
-                      className={`flex min-h-[52px] items-center justify-between border-b px-3 text-left transition-colors cursor-pointer ${
-                        isActive ? theme.mobileActive : theme.mobileItem
-                      }`}
-                    >
-                      <span className="flex items-center gap-3">
-                        <span className="text-[11px] opacity-65">{item.num}</span>
-                        <span className="tracking-[0.08em]">{item.label}</span>
-                      </span>
-                      <ArrowUpRight size={16} className="opacity-75" />
-                    </button>
-                  );
-                })}
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                <nav
+                  aria-label="Mobile navigation"
+                  className="flex flex-col font-mono text-sm safe-pb"
+                  style={{
+                    paddingLeft: 'max(1rem, env(safe-area-inset-left))',
+                    paddingRight: 'max(1rem, env(safe-area-inset-right))',
+                  }}
+                >
+                  {NAV_LINKS.map((item) => {
+                    const isActive = activeSection === item.target;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => scrollToSection(item.target)}
+                        aria-current={isActive ? 'location' : undefined}
+                        className={`flex min-h-[52px] items-center justify-between border-b px-3 text-left transition-colors cursor-pointer ${
+                          isActive ? theme.mobileActive : theme.mobileItem
+                        }`}
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="text-[11px] opacity-65">{item.num}</span>
+                          <span className="uppercase tracking-[0.08em]">{item.label}</span>
+                        </span>
+                        <ArrowUpRight size={16} className="opacity-75" />
+                      </button>
+                    );
+                  })}
+                </nav>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </header>
 
       {/* Backdrop overlay when mobile menu is open */}
