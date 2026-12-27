@@ -31,6 +31,8 @@ lerna-debug.log*
 
 # OS generated files
 .DS_Store
+__MACOSX/
+._*
 Thumbs.db
 Desktop.ini
 

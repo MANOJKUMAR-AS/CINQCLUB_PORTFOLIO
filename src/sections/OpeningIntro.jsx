@@ -1,151 +1,174 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TypedLine from '../components/TypedLine';
 
-const PILLAR_HEIGHTS = ['66%', '78%', '88%', '95%', '100%'];
+const PILLAR_HEIGHTS = ['64%', '76%', '86%', '94%', '100%'];
 
 export default function OpeningIntro({ onComplete }) {
   const [phase, setPhase] = useState('pillars'); // pillars -> logo -> wipe -> done
+  const completedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
+  const finishIntro = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    setPhase('done');
+    onCompleteRef.current?.();
+  }, []);
+
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase('logo'), 1000);
-    const t2 = setTimeout(() => setPhase('wipe'), 3700);
-    const t3 = setTimeout(() => {
-      setPhase('done');
-      onCompleteRef.current?.();
-    }, 4300);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      finishIntro();
+      return;
+    }
+
+    const t1 = setTimeout(() => setPhase('logo'), 950);
+    const t2 = setTimeout(() => setPhase('wipe'), 3550);
+    const t3 = setTimeout(() => finishIntro(), 4150);
 
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, []);
+  }, [finishIntro]);
 
-  if (phase === 'done') return null;
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        finishIntro();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [finishIntro]);
 
   return (
     <AnimatePresence>
-      <motion.div
-        key="opening-intro"
-        className="fixed inset-0 z-[100] bg-grid-cream flex flex-col items-center justify-center overflow-hidden px-6"
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.35 }}
-      >
-        {/* Phase 1: Five staggered burgundy pillars rising/dropping like frame 00:00 - 00:01 */}
-        {phase === 'pillars' && (
-          <div className="absolute inset-x-0 top-0 bottom-0 flex items-end justify-center gap-2 sm:gap-3 px-6 pointer-events-none">
-            {PILLAR_HEIGHTS.map((height, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ height: 0 }}
-                animate={{ height }}
-                transition={{
-                  duration: 0.42,
-                  delay: idx * 0.05,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="w-10 sm:w-14 md:w-16 bg-[#8F001B]"
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Phase 2: Logo + Oversized Curly Brackets + Slogan + Typed declaration */}
-        {phase !== 'pillars' && (
-          <div className="relative z-10 flex flex-col items-center text-center max-w-2xl">
-            <div className="relative flex items-center justify-center gap-4 sm:gap-10">
-              {/* Left curly bracket */}
-              <motion.span
-                initial={{ x: 50, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                className="font-mono font-normal text-[105px] sm:text-[150px] md:text-[180px] leading-none text-[#8F001B] select-none"
-              >
-                {'{'}
-              </motion.span>
-
-              {/* Original Official CINQCLUB Logo */}
-              <motion.div
-                initial={{ scale: 0.72, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56 flex items-center justify-center"
-              >
-                <img
-                  src="/images/cinqclub-logo.png"
-                  alt="CINQCLUB official logo"
-                  className="w-full h-full object-contain"
+      {phase !== 'done' && (
+        <motion.div
+          key="opening-intro"
+          role="presentation"
+          className="fixed inset-0 z-[100] h-[100dvh] w-full bg-grid-cream flex flex-col items-center justify-center overflow-hidden px-4 sm:px-6 safe-pt safe-pb"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          {/* Phase 1: Staggered burgundy pillars */}
+          {phase === 'pillars' && (
+            <div className="absolute inset-x-0 top-0 bottom-0 flex items-end justify-center gap-1.5 sm:gap-3 px-4 pointer-events-none">
+              {PILLAR_HEIGHTS.map((height, idx) => (
+                <motion.div
+                  key={idx}
+                  initial={{ height: 0 }}
+                  animate={{ height }}
+                  transition={{
+                    duration: 0.42,
+                    delay: idx * 0.05,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="w-[clamp(2rem,11vw,4.25rem)] bg-[#8F001B]"
                 />
-              </motion.div>
-
-              {/* Right curly bracket */}
-              <motion.span
-                initial={{ x: -50, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                className="font-mono font-normal text-[105px] sm:text-[150px] md:text-[180px] leading-none text-[#8F001B] select-none"
-              >
-                {'}'}
-              </motion.span>
+              ))}
             </div>
+          )}
 
-            {/* Slogan reveal */}
-            <motion.h1
-              initial={{ y: 18, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.45, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-7 font-condensed text-2xl sm:text-4xl md:text-[42px] tracking-[0.03em] uppercase leading-none"
-            >
-              <span className="text-[#191919]">MANY MINDS. </span>
-              <span className="text-[#8F001B]">ONE GOAL.</span>
-            </motion.h1>
+          {/* Phase 2: Logo + Curly Brackets + Slogan + Typed declaration */}
+          {phase !== 'pillars' && (
+            <div className="relative z-10 flex flex-col items-center text-center max-w-2xl w-full">
+              <div className="relative flex items-center justify-center gap-[clamp(0.5rem,3vw,2.5rem)]">
+                <motion.span
+                  initial={{ x: 40, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  aria-hidden="true"
+                  className="font-mono font-normal text-[clamp(4.5rem,20vw,11rem)] leading-none text-[#8F001B] select-none"
+                >
+                  {'{'}
+                </motion.span>
 
-            {/* Thin burgundy rule */}
+                <motion.div
+                  initial={{ scale: 0.72, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-[clamp(7rem,30vw,14rem)] h-[clamp(7rem,30vw,14rem)] flex items-center justify-center shrink-0"
+                >
+                  <img
+                    src="/images/cinqclub-logo.png"
+                    alt="CINQCLUB official logo"
+                    className="w-full h-full object-contain"
+                  />
+                </motion.div>
+
+                <motion.span
+                  initial={{ x: -40, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  aria-hidden="true"
+                  className="font-mono font-normal text-[clamp(4.5rem,20vw,11rem)] leading-none text-[#8F001B] select-none"
+                >
+                  {'}'}
+                </motion.span>
+              </div>
+
+              <motion.p
+                initial={{ y: 18, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.45, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-5 sm:mt-7 font-condensed text-[clamp(1.5rem,6.5vw,2.75rem)] tracking-[0.03em] uppercase leading-none"
+              >
+                <span className="text-[#191919] whitespace-nowrap">MANY MINDS. </span>
+                <span className="text-[#8F001B] whitespace-nowrap">ONE GOAL.</span>
+              </motion.p>
+
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.5, delay: 0.65 }}
+                className="mt-4 h-[2px] w-40 sm:w-64 bg-[#8F001B] origin-center"
+              />
+
+              <div className="mt-4 text-xs sm:text-sm text-[#191919]/80 min-h-[1.5em]">
+                <TypedLine
+                  text='cinqclub.init("many minds, one goal");'
+                  speed={28}
+                  delay={700}
+                  triggerOnView={false}
+                  cursorClassName="bg-[#191919]"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Phase 3: Full-bleed Burgundy Wipe Transition */}
+          {phase === 'wipe' && (
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              className="mt-4 h-[2px] w-48 sm:w-64 bg-[#8F001B] origin-center"
+              transition={{ duration: 0.52, ease: [0.77, 0, 0.175, 1] }}
+              className="fixed inset-0 z-20 bg-[#8F001B] origin-left"
             />
+          )}
 
-            {/* Typed code line */}
-            <div className="mt-4 text-xs sm:text-sm text-[#191919]/80">
-              <TypedLine
-                text="const club = new Collective(5);"
-                speed={32}
-                delay={750}
-                triggerOnView={false}
-                cursorClassName="bg-[#191919]"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Phase 3: Full-bleed Burgundy Wipe Transition into Hero */}
-        {phase === 'wipe' && (
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.55, ease: [0.77, 0, 0.175, 1] }}
-            className="fixed inset-0 z-20 bg-[#8F001B] origin-left"
-          />
-        )}
-
-        {/* Skip Intro Button */}
-        <button
-          type="button"
-          onClick={() => {
-            setPhase('done');
-            onComplete();
-          }}
-          className="fixed bottom-6 right-6 z-30 border border-[#191919]/30 bg-[#F0EBD5]/90 px-3.5 py-1.5 font-mono text-xs text-[#191919] hover:bg-[#191919] hover:text-[#F0EBD5] transition-colors cursor-pointer"
-        >
-          skip_intro() →
-        </button>
-      </motion.div>
+          {/* Skip Intro Button */}
+          <button
+            type="button"
+            onClick={finishIntro}
+            className="fixed z-30 min-h-[44px] border border-[#191919]/30 bg-[#F0EBD5]/95 px-4 py-2 font-mono text-xs text-[#191919] hover:bg-[#191919] hover:text-[#F0EBD5] transition-colors cursor-pointer"
+            style={{
+              bottom: 'max(1.25rem, env(safe-area-inset-bottom))',
+              right: 'max(1.25rem, env(safe-area-inset-right))',
+            }}
+          >
+            skip_intro() →
+          </button>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 }

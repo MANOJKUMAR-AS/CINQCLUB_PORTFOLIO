@@ -1,8 +1,8 @@
 # CINQCLUB
 
-**Five Minds. One Execution.**
+**Many Minds. One Goal.**
 
-Production frontend implementation of the **CINQCLUB** creative studio website, built from the 64-second concept video (`public/references/CINQCLUB concept video.mp4`) and official brand mark (`public/image/CINQCLUB_LOGO.png`).
+Responsive portfolio website for **CINQCLUB**, built with React 19, Vite 6, Tailwind CSS v4, Framer Motion, and GSAP ScrollTrigger.
 
 ---
 
@@ -10,9 +10,10 @@ Production frontend implementation of the **CINQCLUB** creative studio website, 
 
 - **React 19** + **Vite 6**
 - **Tailwind CSS v4** (`@tailwindcss/vite`)
-- **Framer Motion** (section reveals, transitions, typing & interactive states)
-- **GSAP + ScrollTrigger** (scroll-linked parallax)
-- **Lucide React** (UI icons)
+- **Framer Motion** (reveals, transitions, modal & drawer animations)
+- **GSAP + ScrollTrigger** (desktop scroll parallax)
+- **Lucide React** (icons)
+- **qrcode.react** (interactive footer QR code)
 
 ---
 
@@ -20,32 +21,42 @@ Production frontend implementation of the **CINQCLUB** creative studio website, 
 
 - **Colors**
   - Burgundy: `#8F001B`
+  - Deep Burgundy: `#7B0314`
   - Cream: `#F0EBD5`
   - Charcoal: `#191919`
   - Muted Beige: `#D8D0B8`
+  - Gold Accent: `#D8C96A`
   - White: `#FFFFFF`
 - **Typography**
   - Display & Headings: `Oswald`, `Anton`, `Bebas Neue`
-  - Code & Terminal UI: `JetBrains Mono`
+  - Code & UI Labels: `JetBrains Mono`
 
 ---
 
-## Website Sections
+## Sections
 
-1. **Opening (`src/sections/OpeningIntro.jsx`)** — Staggered five-pillar reveal, `{ CINQCLUB }` logo mark, `"FIVE MINDS. ONE EXECUTION."`, typed `const club = new Collective(5);`, and burgundy wipe transition (with `skip_intro()`).
-2. **Hero (`src/sections/HeroSection.jsx`)** — Split cream/burgundy layout with `"We turn ideas => into digital ( ) experiences. ;"`, `while (curious) { design(); build(); ship(); }`, `RUN PROJECT` CTA, and animated `{ * }` + floating syntax symbols.
-3. **Team — The Loop (`src/sections/TeamSection.jsx`)** — `THE LOOP` intro, five sequential alternating Cream/Burgundy/Charcoal member profiles (`01`–`05`) with geometric SVG portraits, and the interactive `team.length === 5` summary grid.
-4. **Services — Conditional Logic (`src/sections/ServicesSection.jsx`)** — Diagonal `IF` / `ELSE?` split, five conditional service blocks (`Web Experiences`, `UI / UX Design`, `Product Design`, `AI / ML Solutions`, `Motion & Interaction`) with animated visuals, interactive boolean toggles, marquee strips, and the `return services;` stack.
-5. **Projects — Functions (`src/sections/ProjectsSection.jsx`)** — `run( work )` intro with **SOLSTICE**, **OFFBEAT**, and **ATLAS** showcase compositions plus an interactive project specification modal (`inspect()`, `prev()`, `next()`).
-6. **Contact — Input / Output (`src/sections/ContactSection.jsx`)** — `cinqclub — say_hello.sh` terminal with animated boot sequence, interactive enquiry form (`name`, `email`, `project_requirements`), and the `"LET'S BUILD SOMETHING."` CTA banner.
-7. **Closing (`src/sections/ClosingSection.jsx`)** — Cream grid finale with geometric burgundy framing bars, official logo, `"FIVE MINDS. ONE EXECUTION."`, `git commit -m "begin."`, and `return_to_top()` / `replay_intro()` actions.
+1. **Opening Intro (`src/sections/OpeningIntro.jsx`)** — Animated five-pillar reveal, `{ CINQCLUB }` logo mark, slogan, typed init line, burgundy wipe transition, `skip_intro()`, and `Escape` key skip. Skipped automatically on deep links and reduced-motion preferences.
+2. **Hero (`src/sections/HeroSection.jsx`)** — Fluid split cream/burgundy layout with headline, code tagline, `RUN PROJECT` and `VIEW SERVICES` CTAs, and framed rotating brand mark.
+3. **Services (`src/sections/ServicesSection.jsx` & `ServiceDetailSection.jsx`)** — Editorial index for **Web Development**, **SEO Analysis & Marketing**, **Editing**, and **Designing**, each routing to `#services/<id>` with deliverables, previous/next navigation, and a pre-filled service request action.
+4. **Projects (`src/sections/ProjectsSection.jsx`)** — Selected work showcase with responsive preview frame and accessible specification modal (`Escape` to close, scroll lock, technologies, and deliverables).
+5. **Feedback (`src/sections/FeedbackSection.jsx`)** — Verified review display (no fictional testimonials) paired with an interactive star-rating `mailto:` feedback form.
+6. **Contact (`src/sections/ContactSection.jsx`)** — Direct contact details, optional social links, and validated `mailto:` enquiry form.
+7. **Closing (`src/sections/ClosingSection.jsx`)** — Interactive logo that flips into a scannable QR code (clean root URL without hash), `return_to_top()`, `replay_intro()`, and copyright strip.
+
+---
+
+## Responsive & Cross-Device Support
+
+- **Phones (`320px–639px`)**: Fluid `clamp()` typography, safe-area inset padding for notches, `100svh` / `100dvh` viewport units, 44px+ touch targets, and animated mobile navigation drawer.
+- **Tablets & Mobile Desktop Mode (`640px–1023px`)**: Adaptive grids and horizontal navigation tuned to avoid wrapping or clipping at ~980px desktop-mode viewports; custom pen cursors scoped to fine pointers only (`@media (hover: hover) and (pointer: fine)`).
+- **Laptops & Large Desktops (`1024px–2560px+`)**: Dual-track seamless marquee, balanced max-width containers, and desktop-only GSAP parallax.
 
 ---
 
 ## Project Structure
 
 ```text
-SAMPLE_WEBSITE/
+CINQCLUB_PORTFOLIO/
 ├── public/
 │   ├── image/
 │   │   └── CINQCLUB_LOGO.png
@@ -54,26 +65,26 @@ SAMPLE_WEBSITE/
 │   └── references/
 │       └── CINQCLUB concept video.mp4
 ├── src/
-│   ├── assets/
-│   │   └── cinqclub-logo.png
 │   ├── components/
+│   │   ├── BrandMarquee.jsx
 │   │   ├── FloatingSymbols.jsx
-│   │   ├── MemberPortrait.jsx
 │   │   ├── Navbar.jsx
 │   │   ├── SectionFooter.jsx
 │   │   └── TypedLine.jsx
 │   ├── data/
+│   │   ├── contact.js
+│   │   ├── feedback.js
 │   │   ├── projects.js
-│   │   ├── services.js
-│   │   └── team.js
+│   │   └── services.js
 │   ├── sections/
 │   │   ├── ClosingSection.jsx
 │   │   ├── ContactSection.jsx
+│   │   ├── FeedbackSection.jsx
 │   │   ├── HeroSection.jsx
 │   │   ├── OpeningIntro.jsx
 │   │   ├── ProjectsSection.jsx
-│   │   ├── ServicesSection.jsx
-│   │   └── TeamSection.jsx
+│   │   ├── ServiceDetailSection.jsx
+│   │   └── ServicesSection.jsx
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
@@ -87,16 +98,9 @@ SAMPLE_WEBSITE/
 ## Getting Started
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
-
-# Build for production
 npm run build
-
-# Preview production build
 npm run preview
 ```
 
@@ -104,6 +108,7 @@ npm run preview
 
 ## Updating Content
 
-- **Team profiles**: Edit `TEAM_MEMBERS` in `src/data/team.js`.
-- **Services & conditionals**: Edit `SERVICES` in `src/data/services.js`.
-- **Portfolio projects**: Edit `PROJECTS` in `src/data/projects.js`.
+- **Services**: Edit `SERVICES` in `src/data/services.js`.
+- **Projects**: Edit `PROJECTS` in `src/data/projects.js`.
+- **Reviews**: Edit `REVIEWS` in `src/data/feedback.js`.
+- **Contact & socials**: Edit `CONTACT` in `src/data/contact.js`.

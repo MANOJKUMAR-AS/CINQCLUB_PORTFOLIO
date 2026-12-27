@@ -6,6 +6,7 @@
   --color-cream: #F0EBD5;
   --color-charcoal: #191919;
   --color-beige: #D8D0B8;
+  --color-gold: #D8C96A;
 
   --font-display: "Oswald", "Anton", "Bebas Neue", sans-serif;
   --font-condensed: "Anton", "Oswald", "Bebas Neue", sans-serif;
@@ -19,26 +20,53 @@
     color: #191919;
     font-family: "Oswald", sans-serif;
     scroll-behavior: smooth;
-    scroll-padding-top: 72px;
-    overflow-x: hidden;
+    scroll-padding-top: 64px;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
     background-color: #F0EBD5;
     color: #191919;
-    overflow-x: hidden;
+    overflow-x: clip;
     overscroll-behavior-y: contain;
     margin: 0;
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3, h4 {
+    overflow-wrap: break-word;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid #8F001B;
+    outline-offset: 2px;
+  }
+
+  .bg-grid-burgundy :focus-visible,
+  .bg-grid-charcoal :focus-visible {
+    outline: 2px solid #F0EBD5;
+    outline-offset: 2px;
   }
 }
 
-/* Subtle editorial grid backgrounds matching reference video */
+/* Subtle editorial grid backgrounds preserving the CINQCLUB brand look */
 .bg-grid-cream {
   background-color: #F0EBD5;
   background-image:
     linear-gradient(to right, rgba(25, 25, 25, 0.055) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(25, 25, 25, 0.055) 1px, transparent 1px);
-  background-size: 72px 72px;
+  background-size: clamp(48px, 5vw, 72px) clamp(48px, 5vw, 72px);
 }
 
 .bg-grid-burgundy {
@@ -46,7 +74,7 @@
   background-image:
     linear-gradient(to right, rgba(240, 235, 213, 0.075) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(240, 235, 213, 0.075) 1px, transparent 1px);
-  background-size: 72px 72px;
+  background-size: clamp(48px, 5vw, 72px) clamp(48px, 5vw, 72px);
 }
 
 .bg-grid-charcoal {
@@ -54,7 +82,21 @@
   background-image:
     linear-gradient(to right, rgba(240, 235, 213, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(240, 235, 213, 0.06) 1px, transparent 1px);
-  background-size: 72px 72px;
+  background-size: clamp(48px, 5vw, 72px) clamp(48px, 5vw, 72px);
+}
+
+/* Safe-area padding utilities for notched phones & tablets */
+.safe-px {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.safe-pt {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 /* Blinking terminal block cursor */
@@ -67,20 +109,23 @@
   animation: cursor-blink 1.05s steps(1, end) infinite;
 }
 
-/* Marquee strips */
+/* Seamless marquee strips across every screen width including ultrawide */
 @keyframes marquee-scroll {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 18s linear infinite;
+  will-change: transform;
+  animation: marquee-scroll 26s linear infinite;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
 }
 
 /* Custom sharp scrollbar */
@@ -114,32 +159,31 @@
   }
 }
 
-/* Editorial pen cursors */
-body,
-a,
-button,
-[role="button"] {
-  cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23191919' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M7 25l3-9L21.8 4.2a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3L16 21l-9 4Z' fill='%23F0EBD5'/%3E%3Cpath d='M10 16l6 6M21.8 4.2l6 6'/%3E%3C/g%3E%3Cpath d='M7 25l-2 2' stroke='%238F001B' stroke-width='2'/%3E%3C/svg%3E")
-    7 25,
-    auto;
-}
+/* Editorial pen cursors — desktop fine-pointer devices only */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23191919' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M7 25l3-9L21.8 4.2a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3L16 21l-9 4Z' fill='%23F0EBD5'/%3E%3Cpath d='M10 16l6 6M21.8 4.2l6 6'/%3E%3C/g%3E%3Cpath d='M7 25l-2 2' stroke='%238F001B' stroke-width='2'/%3E%3C/svg%3E")
+      7 25,
+      auto;
+  }
 
-a,
-button,
-[role="button"] {
-  cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%238F001B' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M7 25l3-9L21.8 4.2a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3L16 21l-9 4Z' fill='%23F0EBD5'/%3E%3Cpath d='M10 16l6 6M21.8 4.2l6 6'/%3E%3C/g%3E%3C/svg%3E")
-    7 25,
-    pointer;
-}
+  a,
+  button,
+  [role="button"] {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%238F001B' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M7 25l3-9L21.8 4.2a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3L16 21l-9 4Z' fill='%23F0EBD5'/%3E%3Cpath d='M10 16l6 6M21.8 4.2l6 6'/%3E%3C/g%3E%3C/svg%3E")
+      7 25,
+      pointer;
+  }
 
-input,
-textarea,
-select,
-[contenteditable="true"] {
-  cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='rotate(-28 17 17)'%3E%3Cpath d='M15 5h4v18h-4z' fill='%238F001B' stroke='%23F0EBD5' stroke-width='1.2'/%3E%3Cpath d='M15 23h4l-2 7z' fill='%23191919' stroke='%23F0EBD5' stroke-width='1.2'/%3E%3C/g%3E%3Cpath d='M6 29h10' stroke='%23191919' stroke-width='1.2' opacity='.7'/%3E%3C/svg%3E")
-    17 25,
-    text;
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='rotate(-28 17 17)'%3E%3Cpath d='M15 5h4v18h-4z' fill='%238F001B' stroke='%23F0EBD5' stroke-width='1.2'/%3E%3Cpath d='M15 23h4l-2 7z' fill='%23191919' stroke='%23F0EBD5' stroke-width='1.2'/%3E%3C/g%3E%3Cpath d='M6 29h10' stroke='%23191919' stroke-width='1.2' opacity='.7'/%3E%3C/svg%3E")
+      17 25,
+      text;
+  }
 }

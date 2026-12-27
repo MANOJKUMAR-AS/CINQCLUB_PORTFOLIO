@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
 import OpeningIntro from './sections/OpeningIntro';
 import HeroSection from './sections/HeroSection';
@@ -10,23 +10,59 @@ import ClosingSection from './sections/ClosingSection';
 import ServiceDetailSection from './sections/ServiceDetailSection';
 
 export default function App() {
-  const [introDone, setIntroDone] = useState(false);
+  const initialHash = typeof window !== 'undefined' ? window.location.hash : '';
+  // Skip blocking intro when landing directly on a deep link (e.g. #services/..., #contact)
+  const [introDone, setIntroDone] = useState(
+    () => Boolean(initialHash && initialHash !== '#home')
+  );
   const [introKey, setIntroKey] = useState(0);
   const [navTheme, setNavTheme] = useState('cream');
-  const [route, setRoute] = useState(window.location.hash);
+  const [route, setRoute] = useState(initialHash);
+  const [prefillSubject, setPrefillSubject] = useState('');
+  const pendingScrollIdRef = useRef(null);
+
   const handleIntroComplete = useCallback(() => {
     setIntroDone(true);
   }, []);
 
+  const handlePrefillConsumed = useCallback(() => {
+    setPrefillSubject('');
+  }, []);
+
   useEffect(() => {
-    const handleHashChange = () => setRoute(window.location.hash);
+    const handleHashChange = () => {
+      const nextHash = window.location.hash;
+      setRoute(nextHash);
+      if (nextHash && !nextHash.startsWith('#services/')) {
+        pendingScrollIdRef.current = nextHash.slice(1);
+      }
+    };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Lock body scroll briefly while Opening Intro plays, unless skipped/finished
+  const serviceRoute = route.startsWith('#services/');
+  const serviceId = serviceRoute
+    ? decodeURIComponent(route.slice('#services/'.length)).trim()
+    : null;
+
+  // Scroll cleanly to target section when returning from a service detail route
   useEffect(() => {
-    if (!introDone) {
+    if (serviceRoute) return;
+    const targetId = pendingScrollIdRef.current;
+    if (!targetId) return;
+    pendingScrollIdRef.current = null;
+
+    const frame = window.requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [serviceRoute, route]);
+
+  // Lock body scroll only while Opening Intro is actively playing on main view
+  useEffect(() => {
+    if (!introDone && !serviceRoute) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -34,14 +70,17 @@ export default function App() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [introDone]);
+  }, [introDone, serviceRoute]);
 
-  // Dynamically match navbar color theme to whichever section is at the top of viewport
+  // Match navbar theme dynamically to whichever section sits behind the header
   useEffect(() => {
+    if (serviceRoute) return;
+    let ticking = false;
+
     const updateThemeFromScroll = () => {
       const themedBlocks = document.querySelectorAll('[data-nav-theme]');
       let currentTheme = 'cream';
-      const triggerY = 72;
+      const triggerY = 76;
 
       themedBlocks.forEach((el) => {
         const rect = el.getBoundingClientRect();
@@ -51,30 +90,45 @@ export default function App() {
       });
 
       setNavTheme(currentTheme);
+      ticking = false;
     };
 
-    window.addEventListener('scroll', updateThemeFromScroll, { passive: true });
-    updateThemeFromScroll();
-    return () => window.removeEventListener('scroll', updateThemeFromScroll);
-  }, [introDone]);
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateThemeFromScroll);
+      }
+    };
 
-  const handleReplayIntro = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    updateThemeFromScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [introDone, serviceRoute]);
+
+  const handleReplayIntro = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
     setIntroKey((k) => k + 1);
     setIntroDone(false);
-  };
+  }, []);
 
-  const serviceRoute = route.startsWith('#services/');
-  const serviceId = serviceRoute
-    ? decodeURIComponent(route.slice('#services/'.length)).trim()
-    : null;
+  const handleRequestService = useCallback((serviceTitle) => {
+    setPrefillSubject(`Inquiry: ${serviceTitle}`);
+    setIntroDone(true);
+    pendingScrollIdRef.current = 'contact';
+    window.location.hash = '#contact';
+  }, []);
 
   if (serviceRoute) {
-    return <ServiceDetailSection serviceId={serviceId} />;
+    return (
+      <ServiceDetailSection
+        serviceId={serviceId}
+        onRequestService={handleRequestService}
+      />
+    );
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#F0EBD5] text-[#191919] relative">
+    <div className="min-h-[100svh] w-full bg-[#F0EBD5] text-[#191919] relative">
       {!introDone && (
         <OpeningIntro key={introKey} onComplete={handleIntroComplete} />
       )}
@@ -86,7 +140,10 @@ export default function App() {
         <ServicesSection />
         <ProjectsSection />
         <FeedbackSection />
-        <ContactSection />
+        <ContactSection
+          prefillSubject={prefillSubject}
+          onPrefillConsumed={handlePrefillConsumed}
+        />
       </main>
 
       <ClosingSection onReplayIntro={handleReplayIntro} />
