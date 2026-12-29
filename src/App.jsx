@@ -20,6 +20,11 @@ export default function App() {
   const [navTheme, setNavTheme] = useState('cream');
   const [route, setRoute] = useState(initialHash);
   const [prefillSubject, setPrefillSubject] = useState('');
+  const [servicesView, setServicesView] = useState(() => ({
+    open: initialHash === '#services',
+    index: 0,
+    flipped: false,
+  }));
   const pendingScrollIdRef = useRef(null);
 
   const handleIntroComplete = useCallback(() => {
@@ -34,8 +39,14 @@ export default function App() {
     const handleHashChange = () => {
       const nextHash = window.location.hash;
       setRoute(nextHash);
-      if (nextHash && !nextHash.startsWith('#services/')) {
-        pendingScrollIdRef.current = nextHash.slice(1);
+      if (nextHash === '#services') {
+        setServicesView((prev) => ({ ...prev, open: true }));
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else if (!nextHash.startsWith('#services/')) {
+        setServicesView((prev) => ({ ...prev, open: false }));
+        if (nextHash) {
+          pendingScrollIdRef.current = nextHash.slice(1);
+        }
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -47,19 +58,24 @@ export default function App() {
     ? decodeURIComponent(route.slice('#services/'.length)).trim()
     : null;
 
-  // Scroll cleanly to target section when returning from a service detail route
+  // Scroll cleanly to target section when returning from Services page or Service detail route
   useEffect(() => {
-    if (serviceRoute) return;
+    if (serviceRoute || servicesView.open) return;
     const targetId = pendingScrollIdRef.current;
     if (!targetId) return;
     pendingScrollIdRef.current = null;
+
+    if (targetId === 'home') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
 
     const frame = window.requestAnimationFrame(() => {
       const el = document.getElementById(targetId);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [serviceRoute, route]);
+  }, [serviceRoute, servicesView.open, route]);
 
   // Lock body scroll only while Opening Intro is actively playing on main view
   useEffect(() => {
@@ -76,6 +92,10 @@ export default function App() {
   // Match navbar theme dynamically to whichever section sits behind the header
   useEffect(() => {
     if (serviceRoute) return;
+    if (servicesView.open) {
+      setNavTheme('burgundy');
+      return;
+    }
     let ticking = false;
 
     const updateThemeFromScroll = () => {
@@ -104,16 +124,39 @@ export default function App() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     updateThemeFromScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [introDone, serviceRoute]);
+  }, [introDone, serviceRoute, servicesView.open]);
+
+  const handleOpenServices = useCallback(({ serviceIndex = 0, flipped = false } = {}) => {
+    setServicesView({
+      open: true,
+      index: serviceIndex,
+      flipped,
+    });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (window.location.hash !== '#services') {
+      window.history.replaceState(null, '', '#services');
+    }
+    setRoute('#services');
+  }, []);
+
+  const handleNavigateHomeSection = useCallback((sectionId = 'home') => {
+    setServicesView((prev) => ({ ...prev, open: false }));
+    pendingScrollIdRef.current = sectionId;
+    const nextHash = sectionId === 'home' ? window.location.pathname : `#${sectionId}`;
+    window.history.replaceState(null, '', nextHash);
+    setRoute(sectionId === 'home' ? '' : `#${sectionId}`);
+  }, []);
 
   const handleReplayIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
+    setServicesView({ open: false, index: 0, flipped: false });
     setIntroKey((k) => k + 1);
     setIntroDone(false);
   }, []);
 
   const handleRequestService = useCallback((serviceTitle) => {
     setPrefillSubject(`Inquiry: ${serviceTitle}`);
+    setServicesView((prev) => ({ ...prev, open: false }));
     setIntroDone(true);
     pendingScrollIdRef.current = 'contact';
     window.location.hash = '#contact';
@@ -134,24 +177,40 @@ export default function App() {
         <OpeningIntro key={introKey} onComplete={handleIntroComplete} />
       )}
 
-      <Navbar activeTheme={navTheme} visible={introDone} />
+      <Navbar
+        activeTheme={navTheme}
+        visible={introDone}
+        servicesOpen={servicesView.open}
+        onOpenServices={handleOpenServices}
+        onNavigateHomeSection={handleNavigateHomeSection}
+      />
 
-      <main>
-        <HeroSection />
-        <BrandMarquee />
-        <ServicesSection />
-        <BrandMarquee reverse />
-        <ProjectsSection />
-        <BrandMarquee />
-        <ContactSection
-          prefillSubject={prefillSubject}
-          onPrefillConsumed={handlePrefillConsumed}
-        />
-        <BrandMarquee reverse />
-        <FeedbackSection />
-      </main>
+      {servicesView.open ? (
+        <main>
+          <ServicesSection
+            initialIndex={servicesView.index}
+            initialFlipped={servicesView.flipped}
+            onBackHome={() => handleNavigateHomeSection('home')}
+          />
+        </main>
+      ) : (
+        <>
+          <main>
+            <HeroSection introDone={introDone} onOpenServices={handleOpenServices} />
+            <BrandMarquee />
+            <ProjectsSection />
+            <BrandMarquee reverse />
+            <ContactSection
+              prefillSubject={prefillSubject}
+              onPrefillConsumed={handlePrefillConsumed}
+            />
+            <BrandMarquee />
+            <FeedbackSection />
+          </main>
 
-      <ClosingSection onReplayIntro={handleReplayIntro} />
+          <ClosingSection onReplayIntro={handleReplayIntro} />
+        </>
+      )}
     </div>
   );
 }

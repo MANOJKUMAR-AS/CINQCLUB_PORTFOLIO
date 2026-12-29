@@ -13,7 +13,7 @@ import { SERVICES } from '../data/services';
 import SectionFooter from '../components/SectionFooter';
 
 // Distinct card finishes strictly using the CINQCLUB palette
-const CARD_PALETTES = [
+export const CARD_PALETTES = [
   {
     bg: 'bg-[#F0EBD5] text-[#191919] border-[#191919]/15',
     sub: 'text-[#191919]/68',
@@ -68,7 +68,7 @@ const CARD_PALETTES = [
   },
 ];
 
-function ServiceCardGraphic({ id, accentHex, inkHex }) {
+export function ServiceCardGraphic({ id, accentHex, inkHex }) {
   if (id === 'web-development') {
     return (
       <svg viewBox="0 0 220 120" className="w-full h-full" aria-hidden="true">
@@ -399,7 +399,18 @@ function ServiceCardFront({
 }
 
 // Slot mapping for 4-card tactile fanned deck
-function getSlotTransform(relativeSlot, isFlipped) {
+function getSlotTransform(relativeSlot, isFlipped, isSummoning, idx) {
+  if (isSummoning) {
+    const angle = (idx * Math.PI) / 2 - 0.6;
+    const tx = Math.round(Math.cos(angle) * 210);
+    const ty = Math.round(Math.sin(angle) * 145);
+    return {
+      transform: `translate3d(${tx}px, ${ty}px, -120px) rotateZ(${idx * 90 - 160}deg) rotateY(48deg) scale(0.68)`,
+      opacity: 0.45,
+      zIndex: 4 - idx,
+    };
+  }
+
   if (relativeSlot === 1 && isFlipped) {
     return {
       transform: 'translate3d(0px, -18px, 145px) rotateZ(0deg) rotateY(0deg) scale(1.04)',
@@ -434,11 +445,70 @@ function getSlotTransform(relativeSlot, isFlipped) {
   return slots[relativeSlot] || slots[1];
 }
 
-export default function ServicesSection() {
+export default function ServicesSection({
+  initialIndex = 0,
+  initialFlipped = false,
+  onBackHome = null,
+}) {
+  const safeInitial =
+    initialIndex >= 0 && initialIndex < SERVICES.length ? initialIndex : 0;
   const [viewMode, setViewMode] = useState('deck'); // 'deck' | 'index'
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(safeInitial);
   const [flippedDeckId, setFlippedDeckId] = useState(null);
   const [expandedDeckDeliverable, setExpandedDeckDeliverable] = useState(null);
+  const [isSummoning, setIsSummoning] = useState(Boolean(onBackHome));
+  const [showMandala, setShowMandala] = useState(Boolean(onBackHome));
+
+  useEffect(() => {
+    const idx = initialIndex >= 0 && initialIndex < SERVICES.length ? initialIndex : 0;
+    setViewMode('deck');
+    setActiveIndex(idx);
+    setSweepKey((k) => k + 1);
+
+    if (!onBackHome) {
+      setFlippedDeckId(initialFlipped ? SERVICES[idx].id : null);
+      setExpandedDeckDeliverable(initialFlipped ? 0 : null);
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      setIsSummoning(false);
+      setShowMandala(false);
+      setFlippedDeckId(initialFlipped ? SERVICES[idx].id : null);
+      setExpandedDeckDeliverable(initialFlipped ? 0 : null);
+      return;
+    }
+
+    setIsSummoning(true);
+    setShowMandala(true);
+    setFlippedDeckId(null);
+    setExpandedDeckDeliverable(null);
+
+    const alignTimer = window.setTimeout(() => {
+      setIsSummoning(false);
+    }, 55);
+
+    const flipTimer = initialFlipped
+      ? window.setTimeout(() => {
+          setFlippedDeckId(SERVICES[idx].id);
+          setExpandedDeckDeliverable(0);
+        }, 560)
+      : null;
+
+    const mandalaTimer = window.setTimeout(() => {
+      setShowMandala(false);
+    }, 1150);
+
+    return () => {
+      window.clearTimeout(alignTimer);
+      if (flipTimer) window.clearTimeout(flipTimer);
+      window.clearTimeout(mandalaTimer);
+    };
+  }, [initialIndex, initialFlipped, onBackHome]);
 
   // Independent flip & expanded-requirement state for Index View (2x2 grid)
   const [indexFlipped, setIndexFlipped] = useState({});
@@ -517,18 +587,36 @@ export default function ServicesSection() {
   const isActiveFlipped = flippedDeckId === activeService.id;
 
   return (
-    <section id="services" className="w-full overflow-x-clip">
+    <section
+      id="services"
+      className={`w-full overflow-x-clip ${onBackHome ? 'min-h-[100svh] flex flex-col' : ''}`}
+    >
       <div
         data-nav-theme="burgundy"
-        className="relative w-full bg-grid-burgundy text-[#F0EBD5] border-t border-[#F0EBD5]/15"
+        className={`relative w-full bg-grid-burgundy text-[#F0EBD5] border-t border-[#F0EBD5]/15 ${
+          onBackHome ? 'flex-1 flex flex-col justify-between' : ''
+        }`}
       >
         <div
-          className="mx-auto max-w-[1440px] pt-24 pb-16 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28"
+          className="mx-auto w-full max-w-[1440px] pt-24 pb-16 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28"
           style={{
             paddingLeft: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left))',
             paddingRight: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-right))',
           }}
         >
+          {onBackHome && (
+            <div className="mb-6">
+              <button
+                type="button"
+                onClick={onBackHome}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#F0EBD5]/25 bg-[#7B0314]/80 px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[#F0EBD5] hover:bg-[#F0EBD5] hover:text-[#191919] transition-colors cursor-pointer"
+              >
+                <ArrowLeft size={14} />
+                <span>Back to Home</span>
+              </button>
+            </div>
+          )}
+
           {/* Header Row + Sliding Pill Mode Switcher */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
             <motion.div
@@ -604,12 +692,60 @@ export default function ServicesSection() {
               >
                 {/* 3D Fanned Tactile Flippable Card Stack */}
                 <div className="service-deck relative mx-auto my-4 sm:my-6 w-[min(332px,calc(100vw-40px))] sm:w-[360px] h-[465px] sm:h-[490px]">
+                  {/* Doctor Strange rotating mandala behind the deck during alignment */}
+                  <AnimatePresence>
+                    {showMandala && (
+                      <motion.svg
+                        key="deck-mandala"
+                        viewBox="0 0 420 420"
+                        initial={{ scale: 0.45, rotate: 0, opacity: 0 }}
+                        animate={{ scale: 1.25, rotate: 240, opacity: [0, 0.85, 0] }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px]"
+                        style={{ zIndex: 0 }}
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="210"
+                          cy="210"
+                          r="192"
+                          fill="none"
+                          stroke="#D8C96A"
+                          strokeWidth="1.8"
+                          strokeDasharray="10 6"
+                        />
+                        <circle cx="210" cy="210" r="164" fill="none" stroke="#F0EBD5" strokeWidth="1" opacity="0.55" />
+                        <rect
+                          x="92"
+                          y="92"
+                          width="236"
+                          height="236"
+                          fill="none"
+                          stroke="#D8C96A"
+                          strokeWidth="1.5"
+                        />
+                        <rect
+                          x="92"
+                          y="92"
+                          width="236"
+                          height="236"
+                          fill="none"
+                          stroke="#F0EBD5"
+                          strokeWidth="1.2"
+                          opacity="0.7"
+                          transform="rotate(45 210 210)"
+                        />
+                      </motion.svg>
+                    )}
+                  </AnimatePresence>
+
                   {SERVICES.map((service, idx) => {
                     const palette = CARD_PALETTES[idx % CARD_PALETTES.length];
                     const relativeSlot = (idx - activeIndex + 1 + SERVICES.length) % SERVICES.length;
                     const isCenter = relativeSlot === 1;
                     const isFlipped = isCenter && flippedDeckId === service.id;
-                    const slotStyle = getSlotTransform(relativeSlot, isFlipped);
+                    const slotStyle = getSlotTransform(relativeSlot, isFlipped, isSummoning, idx);
 
                     const transformValue =
                       isCenter && !isFlipped && tilt.active

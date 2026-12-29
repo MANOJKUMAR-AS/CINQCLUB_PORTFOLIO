@@ -57,7 +57,13 @@ const THEME_CLASSES = {
   },
 };
 
-export default function Navbar({ activeTheme = 'cream', visible = true }) {
+export default function Navbar({
+  activeTheme = 'cream',
+  visible = true,
+  servicesOpen = false,
+  onOpenServices = null,
+  onNavigateHomeSection = null,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [hoveredIdx, setHoveredIdx] = useState(null);
@@ -113,6 +119,10 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
 
   // Track active section and scrolled elevation
   useEffect(() => {
+    if (servicesOpen) {
+      setActiveSection('services');
+      return;
+    }
     const sections = NAV_LINKS.map((item) => item.target);
     let ticking = false;
 
@@ -143,7 +153,7 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
     window.addEventListener('scroll', handleScroll, { passive: true });
     updateActive();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [servicesOpen]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -154,19 +164,33 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen]);
 
-  const scrollToSection = useCallback((id) => {
-    setMobileOpen(false);
-    setActiveSection(id);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else if (id === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    if (window.location.hash && window.location.hash !== `#${id}`) {
-      window.history.replaceState(null, '', id === 'home' ? window.location.pathname : `#${id}`);
-    }
-  }, []);
+  const scrollToSection = useCallback(
+    (id) => {
+      setMobileOpen(false);
+      if (id === 'services' && onOpenServices) {
+        setActiveSection('services');
+        if (!servicesOpen) {
+          onOpenServices({ serviceIndex: 0, flipped: false });
+        }
+        return;
+      }
+      if (servicesOpen && onNavigateHomeSection) {
+        onNavigateHomeSection(id);
+        return;
+      }
+      setActiveSection(id);
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (id === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (window.location.hash && window.location.hash !== `#${id}`) {
+        window.history.replaceState(null, '', id === 'home' ? window.location.pathname : `#${id}`);
+      }
+    },
+    [onOpenServices, onNavigateHomeSection, servicesOpen]
+  );
 
   // Keyboard arrow navigation inside the pill bar (Navigation-Bar-8 inspired)
   const handleNavKeyDown = (event, idx) => {
