@@ -7,8 +7,8 @@ const NAV_LINKS = [
   { label: 'Home', target: 'home', key: 'home', num: '01' },
   { label: 'Services', target: 'services', key: 'services', num: '02' },
   { label: 'Work', target: 'work', key: 'work', num: '03' },
-  { label: 'Feedback', target: 'feedback', key: 'feedback', num: '04' },
-  { label: 'Contact', target: 'contact', key: 'contact', num: '05' },
+  { label: 'Contact', target: 'contact', key: 'contact', num: '04' },
+  { label: 'Feedback', target: 'feedback', key: 'feedback', num: '05' },
 ];
 
 // Preserves exact CINQCLUB palette across all 3 section moods
@@ -127,7 +127,7 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
         }
       }
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
-        current = 'contact';
+        current = 'feedback';
       }
       setActiveSection(current);
       ticking = false;

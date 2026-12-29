@@ -69,7 +69,7 @@ export default function ContactSection({ prefillSubject = '', onPrefillConsumed 
                 className="w-24 h-24 sm:w-32 sm:h-32 lg:w-36 lg:h-36 object-contain"
               />
               <p className="mt-6 font-mono text-xs uppercase tracking-[0.24em] text-[#D8C96A]">
-                05 — Contact
+                04 — Contact
               </p>
               <h2 className="mt-4 font-condensed text-[clamp(2.8rem,8vw,5.75rem)] leading-[0.88] uppercase">
                 Let&apos;s create
@@ -233,7 +233,7 @@ export default function ContactSection({ prefillSubject = '', onPrefillConsumed 
         </div>
 
         <SectionFooter
-          leftLabel="05 — contact"
+          leftLabel="04 — contact"
           rightLabel="mailto fallback · no fake submission"
           theme="charcoal"
         />

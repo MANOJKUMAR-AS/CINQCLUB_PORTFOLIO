@@ -114,6 +114,68 @@
   animation: cursor-blink 1.05s steps(1, end) infinite;
 }
 
+/* Synchronized orbital spin + counter-spin so tool icons stay upright */
+@keyframes tool-orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tool-orbit-counter {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+.tool-orbit-ring {
+  animation: tool-orbit-spin 26s linear infinite;
+  will-change: transform;
+}
+
+.tool-orbit-item {
+  animation: tool-orbit-counter 26s linear infinite;
+  will-change: transform;
+}
+
+.tool-orbit-stage.is-paused .tool-orbit-ring,
+.tool-orbit-stage.is-paused .tool-orbit-item {
+  animation-play-state: paused;
+}
+
+/* Crisp per-logo colored neon glow on the black stage */
+.tool-neon-logo {
+  filter:
+    drop-shadow(0 0 6px var(--neon-primary, rgba(255, 255, 255, 0.75)))
+    drop-shadow(0 0 16px var(--neon-secondary, rgba(255, 255, 255, 0.4)));
+  transition: filter 220ms ease, transform 220ms ease;
+}
+
+.group:hover .tool-neon-logo,
+.group:focus-visible .tool-neon-logo {
+  filter:
+    drop-shadow(0 0 8px var(--neon-primary, rgba(255, 255, 255, 0.95)))
+    drop-shadow(0 0 22px var(--neon-primary, rgba(255, 255, 255, 0.7)))
+    drop-shadow(0 0 38px var(--neon-secondary, rgba(255, 255, 255, 0.55)));
+}
+
+/* Seamless infinite horizontal brand marquee ribbon */
+@keyframes brand-marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes brand-marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.brand-marquee-track {
+  animation: brand-marquee-left 28s linear infinite;
+  will-change: transform;
+}
+
+.brand-marquee-track.is-reverse {
+  animation-name: brand-marquee-right;
+}
+
 /* Tactile card glare sweep animation (Card-design-01 inspired) */
 @keyframes card-glare-sweep {
   0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
@@ -180,6 +242,52 @@
   transition:
     transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.35s ease;
+}
+
+/* Smooth 3D Y-axis card flip (zero z-fighting or mirrored flicker) */
+.service-card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.service-card-flipper.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.service-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.service-card-front {
+  transform: rotateY(0deg) translateZ(1px);
+}
+
+.service-card-back {
+  transform: rotateY(180deg) translateZ(1px);
+}
+
+/* Subtle slim scrollbar inside flipped card back */
+.service-back-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(143, 0, 27, 0.45) transparent;
+}
+.service-back-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.service-back-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.service-back-scroll::-webkit-scrollbar-thumb {
+  background: rgba(143, 0, 27, 0.45);
+  border-radius: 999px;
 }
 
 /* Custom sharp scrollbar */

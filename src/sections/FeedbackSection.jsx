@@ -58,7 +58,7 @@ export default function FeedbackSection() {
               className="lg:col-span-5"
             >
               <p className="font-mono text-xs uppercase tracking-[0.24em] text-[#8F001B]">
-                04 — Reviews &amp; Feedback
+                05 — Reviews &amp; Feedback
               </p>
               <h2 className="mt-4 font-condensed text-[clamp(2.8rem,8vw,6.25rem)] leading-[0.88] uppercase">
                 Share your
@@ -259,7 +259,7 @@ export default function FeedbackSection() {
         </div>
 
         <SectionFooter
-          leftLabel="04 — feedback"
+          leftLabel="05 — feedback"
           rightLabel="verified reviews · mailto submission"
           theme="cream"
         />

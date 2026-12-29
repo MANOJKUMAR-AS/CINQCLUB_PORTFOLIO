@@ -1,6 +1,14 @@
 import React, { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  RotateCcw,
+  RotateCw,
+  X,
+} from 'lucide-react';
 import { SERVICES } from '../data/services';
 import SectionFooter from '../components/SectionFooter';
 
@@ -8,11 +16,14 @@ import SectionFooter from '../components/SectionFooter';
 const CARD_PALETTES = [
   {
     bg: 'bg-[#F0EBD5] text-[#191919] border-[#191919]/15',
-    sub: 'text-[#191919]/65',
+    sub: 'text-[#191919]/68',
     badge: 'bg-[#191919]/8 text-[#191919] border-[#191919]/15',
     arrow: 'bg-[#8F001B] text-[#F0EBD5]',
     artBg: 'bg-[#D8D0B8]/55 border-[#191919]/12',
     divider: 'bg-[#191919]/15',
+    rowBg: 'border-[#191919]/12 hover:bg-[#191919]/6',
+    rowActive: 'bg-[#191919]/8 border-[#8F001B]/45',
+    accentText: 'text-[#8F001B]',
     accentHex: '#8F001B',
     inkHex: '#191919',
   },
@@ -23,26 +34,35 @@ const CARD_PALETTES = [
     arrow: 'bg-[#F0EBD5] text-[#191919]',
     artBg: 'bg-[#242424] border-[#F0EBD5]/12',
     divider: 'bg-[#F0EBD5]/18',
+    rowBg: 'border-[#F0EBD5]/12 hover:bg-[#F0EBD5]/7',
+    rowActive: 'bg-[#F0EBD5]/10 border-[#D8C96A]/55',
+    accentText: 'text-[#D8C96A]',
     accentHex: '#D8C96A',
     inkHex: '#F0EBD5',
   },
   {
     bg: 'bg-[#D8D0B8] text-[#191919] border-[#191919]/18',
-    sub: 'text-[#191919]/70',
+    sub: 'text-[#191919]/72',
     badge: 'bg-[#8F001B]/12 text-[#8F001B] border-[#8F001B]/25',
     arrow: 'bg-[#191919] text-[#F0EBD5]',
     artBg: 'bg-[#F0EBD5]/65 border-[#191919]/12',
     divider: 'bg-[#191919]/15',
+    rowBg: 'border-[#191919]/14 hover:bg-[#191919]/6',
+    rowActive: 'bg-[#F0EBD5]/55 border-[#8F001B]/45',
+    accentText: 'text-[#8F001B]',
     accentHex: '#8F001B',
     inkHex: '#191919',
   },
   {
     bg: 'bg-[#7B0314] text-[#F0EBD5] border-[#F0EBD5]/22',
-    sub: 'text-[#F0EBD5]/78',
+    sub: 'text-[#F0EBD5]/80',
     badge: 'bg-[#F0EBD5]/14 text-[#F0EBD5] border-[#F0EBD5]/25',
     arrow: 'bg-[#D8C96A] text-[#191919]',
     artBg: 'bg-[#8F001B]/80 border-[#F0EBD5]/18',
     divider: 'bg-[#F0EBD5]/22',
+    rowBg: 'border-[#F0EBD5]/16 hover:bg-[#F0EBD5]/8',
+    rowActive: 'bg-[#F0EBD5]/12 border-[#D8C96A]/65',
+    accentText: 'text-[#D8C96A]',
     accentHex: '#D8C96A',
     inkHex: '#F0EBD5',
   },
@@ -131,16 +151,260 @@ function ServiceCardGraphic({ id, accentHex, inkHex }) {
   );
 }
 
+// Reusable back face displaying full description + interactive deliverable details
+function ServiceCardBack({
+  service,
+  palette,
+  isFlipped,
+  expandedIdx,
+  onToggleDeliverable,
+  onFlipBack,
+}) {
+  const details =
+    service.deliverableDetails ||
+    service.deliverables.map((title) => ({ title, detail: service.summary }));
+
+  return (
+    <div
+      className={`service-card-face service-card-back rounded-[26px] border p-5 sm:p-6 flex flex-col shadow-[0_24px_56px_-18px_rgba(25,25,25,0.55)] ${
+        palette.bg
+      } ${isFlipped ? 'pointer-events-auto' : 'pointer-events-none'}`}
+      aria-hidden={!isFlipped}
+    >
+      {/* Back Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span
+              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] ${palette.badge}`}
+            >
+              {service.number}
+            </span>
+            <span className={`font-mono text-[10px] uppercase tracking-[0.16em] ${palette.sub}`}>
+              Overview &amp; details
+            </span>
+          </div>
+          <h3 className="mt-2 font-condensed text-2xl sm:text-[28px] leading-[0.96] uppercase">
+            {service.fullTitle}
+          </h3>
+        </div>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onFlipBack();
+          }}
+          aria-label={`Flip ${service.fullTitle} back to front`}
+          className={`shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer ${palette.arrow}`}
+        >
+          <X size={16} />
+        </button>
+      </div>
+
+      {/* Full Feature Description */}
+      <p className={`mt-2.5 font-mono text-[11px] sm:text-xs leading-relaxed ${palette.sub}`}>
+        {service.description || service.summary}
+      </p>
+
+      <div className={`my-3 h-px w-full ${palette.divider}`} />
+
+      {/* Interactive Requirements / Deliverables List */}
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <span className={`font-mono text-[10px] uppercase tracking-[0.14em] font-semibold ${palette.accentText}`}>
+          Requirements ({details.length})
+        </span>
+        <span className={`font-mono text-[9.5px] tracking-[0.06em] ${palette.sub}`}>
+          Tap to inspect
+        </span>
+      </div>
+
+      <div className="service-back-scroll flex-1 min-h-0 overflow-y-auto pr-1 space-y-1.5">
+        {details.map((item, i) => {
+          const isOpen = expandedIdx === i;
+          return (
+            <button
+              key={item.title}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleDeliverable(i);
+              }}
+              aria-expanded={isOpen}
+              className={`w-full text-left rounded-xl border px-3 py-2 transition-colors duration-200 cursor-pointer ${
+                isOpen ? palette.rowActive : palette.rowBg
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className={`font-mono text-[10px] font-semibold shrink-0 ${palette.accentText}`}>
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-mono text-[11px] font-medium leading-tight">
+                    {item.title}
+                  </span>
+                </span>
+                <ChevronDown
+                  size={13}
+                  className={`shrink-0 transition-transform duration-200 ${
+                    isOpen ? 'rotate-180' : 'rotate-0'
+                  } ${palette.sub}`}
+                />
+              </div>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.p
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className={`overflow-hidden pt-1.5 font-mono text-[10.5px] leading-relaxed ${palette.sub}`}
+                  >
+                    {item.detail}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Back Footer */}
+      <div className="mt-auto pt-3">
+        <div className={`h-px w-full ${palette.divider}`} />
+        <div className="mt-3 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onFlipBack();
+            }}
+            className="inline-flex items-center gap-1.5 font-semibold hover:opacity-75 transition-opacity cursor-pointer"
+          >
+            <RotateCcw size={12} /> Flip back
+          </button>
+
+          <a
+            href={`#services/${encodeURIComponent(service.id)}`}
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
+          >
+            Full page <ArrowUpRight size={12} />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Reusable front face preserving the exact original editorial aesthetic
+function ServiceCardFront({
+  service,
+  palette,
+  isCenter,
+  isFlipped,
+  tilt,
+  sweepKey,
+  onFlip,
+}) {
+  return (
+    <div
+      className={`service-card-face service-card-front rounded-[26px] border p-5 sm:p-6 flex flex-col shadow-[0_24px_56px_-18px_rgba(25,25,25,0.52)] ${
+        palette.bg
+      } ${isFlipped ? 'pointer-events-none' : 'pointer-events-auto'}`}
+      aria-hidden={isFlipped}
+    >
+      {/* Glare & radial mouse highlight clipped to card corners */}
+      <div className="absolute inset-0 overflow-hidden rounded-[25px] pointer-events-none">
+        {isCenter && !isFlipped && (
+          <div key={sweepKey} className="card-glare-sweep is-sweeping" />
+        )}
+        <div
+          className="absolute inset-0 transition-opacity duration-200"
+          style={{
+            opacity: isCenter && tilt?.active && !isFlipped ? 1 : 0,
+            background: `radial-gradient(circle 220px at ${tilt?.mx ?? 50}% ${tilt?.my ?? 50}%, rgba(255,255,255,0.2) 0%, transparent 70%)`,
+          }}
+        />
+      </div>
+
+      {/* Layered Card Content */}
+      <div className="relative z-10 flex h-full flex-col">
+        {/* Top Art Box */}
+        <div
+          className={`relative h-[160px] sm:h-[176px] w-full rounded-[16px] border p-4 flex items-center justify-center ${palette.artBg}`}
+        >
+          <div className="w-full h-full">
+            <ServiceCardGraphic
+              id={service.id}
+              accentHex={palette.accentHex}
+              inkHex={palette.inkHex}
+            />
+          </div>
+
+          {/* Floating Flip / Details Button */}
+          <button
+            type="button"
+            aria-label={`Flip ${service.fullTitle} to view details`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onFlip();
+            }}
+            className={`absolute top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer ${palette.arrow}`}
+          >
+            <RotateCw size={16} />
+          </button>
+
+          <span
+            className={`absolute bottom-3 right-3 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] ${palette.badge}`}
+          >
+            {service.number}
+          </span>
+        </div>
+
+        {/* Card Info */}
+        <div className="mt-5 flex-1">
+          <p className={`font-mono text-[10px] uppercase tracking-[0.16em] ${palette.sub}`}>
+            {service.deliverables.length} Deliverables
+          </p>
+          <h3 className="mt-1.5 font-condensed text-3xl sm:text-[34px] leading-[0.95] uppercase">
+            {service.fullTitle}
+          </h3>
+          <p className={`mt-3 font-mono text-xs leading-relaxed ${palette.sub}`}>
+            {service.summary}
+          </p>
+        </div>
+
+        {/* Card Footer */}
+        <div className="mt-auto pt-3">
+          <div className={`h-px w-full ${palette.divider}`} />
+          <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
+            <span className={palette.sub}>CINQCLUB</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onFlip();
+              }}
+              className="inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline cursor-pointer"
+            >
+              Details <RotateCw size={12} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // Slot mapping for 4-card tactile fanned deck
-function getSlotTransform(relativeSlot, isCollapsed) {
-  if (isCollapsed) {
-    // Active center card (relativeSlot === 1) must always sit on top (depth 0)
-    const stackDepth = [1, 0, 2, 3][relativeSlot] ?? relativeSlot;
+function getSlotTransform(relativeSlot, isFlipped) {
+  if (relativeSlot === 1 && isFlipped) {
     return {
-      transform: `translate3d(0px, ${stackDepth * -10}px, ${24 - stackDepth * 28}px) scale(${1 - stackDepth * 0.035})`,
-      opacity: Math.max(0.55, 1 - stackDepth * 0.14),
-      zIndex: 10 - stackDepth,
-      pointerEvents: stackDepth === 0 ? 'auto' : 'none',
+      transform: 'translate3d(0px, -18px, 145px) rotateZ(0deg) rotateY(0deg) scale(1.04)',
+      opacity: 1,
+      zIndex: 20,
     };
   }
 
@@ -148,7 +412,7 @@ function getSlotTransform(relativeSlot, isCollapsed) {
   const slots = {
     0: {
       transform: 'translate3d(calc(var(--fan-x-1) * -1.05), 8px, -10px) rotateZ(-6.5deg) rotateY(7deg) scale(0.94)',
-      opacity: 0.88,
+      opacity: isFlipped ? 0.55 : 0.88,
       zIndex: 3,
     },
     1: {
@@ -158,12 +422,12 @@ function getSlotTransform(relativeSlot, isCollapsed) {
     },
     2: {
       transform: 'translate3d(var(--fan-x-1), 8px, -10px) rotateZ(6.5deg) rotateY(-7deg) scale(0.94)',
-      opacity: 0.9,
+      opacity: isFlipped ? 0.55 : 0.9,
       zIndex: 4,
     },
     3: {
       transform: 'translate3d(var(--fan-x-2), 20px, -55px) rotateZ(12deg) rotateY(-11deg) scale(0.86)',
-      opacity: 0.72,
+      opacity: isFlipped ? 0.42 : 0.72,
       zIndex: 2,
     },
   };
@@ -173,11 +437,17 @@ function getSlotTransform(relativeSlot, isCollapsed) {
 export default function ServicesSection() {
   const [viewMode, setViewMode] = useState('deck'); // 'deck' | 'index'
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [flippedDeckId, setFlippedDeckId] = useState(null);
+  const [expandedDeckDeliverable, setExpandedDeckDeliverable] = useState(null);
+
+  // Independent flip & expanded-requirement state for Index View (2x2 grid)
+  const [indexFlipped, setIndexFlipped] = useState({});
+  const [indexExpanded, setIndexExpanded] = useState({});
+
   const [sweepKey, setSweepKey] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
 
-  // Sliding pill measurement (Card-design-02 inspired)
+  // Sliding pill measurement
   const tabRefs = useRef([]);
   const [tabIndicator, setTabIndicator] = useState({ left: 0, width: 0 });
 
@@ -199,40 +469,52 @@ export default function ServicesSection() {
     return () => window.removeEventListener('resize', onResize);
   }, [viewMode]);
 
-  const selectService = (idx) => {
-    if (isCollapsed) setIsCollapsed(false);
+  const resetTilt = () => setTilt({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
+
+  const selectService = (idx, autoFlip = false) => {
     setActiveIndex(idx);
     setSweepKey((k) => k + 1);
-    setTilt({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
+    resetTilt();
+    if (autoFlip) {
+      setFlippedDeckId(SERVICES[idx].id);
+      setExpandedDeckDeliverable(0);
+    } else {
+      setFlippedDeckId(null);
+      setExpandedDeckDeliverable(null);
+    }
+  };
+
+  const toggleDeckFlip = (serviceId) => {
+    resetTilt();
+    setFlippedDeckId((prev) => {
+      const next = prev === serviceId ? null : serviceId;
+      setExpandedDeckDeliverable(next ? 0 : null);
+      return next;
+    });
   };
 
   const stepService = (dir) => {
     const next = (activeIndex + dir + SERVICES.length) % SERVICES.length;
-    selectService(next);
+    selectService(next, false);
   };
 
-  const handleCardMove = (event, isCenter) => {
-    if (!isCenter || isCollapsed) return;
+  const handleCardMove = (event, isCenter, isFlipped) => {
+    if (!isCenter || isFlipped) return;
     if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     setTilt({
-      rx: ((y - rect.height / 2) / (rect.height / 2)) * -10,
-      ry: ((x - rect.width / 2) / (rect.width / 2)) * 10,
+      rx: ((y - rect.height / 2) / (rect.height / 2)) * -9,
+      ry: ((x - rect.width / 2) / (rect.width / 2)) * 9,
       mx: (x / rect.width) * 100,
       my: (y / rect.height) * 100,
       active: true,
     });
   };
 
-  const resetTilt = () => setTilt({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
-
-  const openServiceDetail = (serviceId) => {
-    window.location.hash = `#services/${encodeURIComponent(serviceId)}`;
-  };
-
   const activeService = SERVICES[activeIndex];
+  const isActiveFlipped = flippedDeckId === activeService.id;
 
   return (
     <section id="services" className="w-full overflow-x-clip">
@@ -264,7 +546,6 @@ export default function ServicesSection() {
             </motion.div>
 
             <div className="flex flex-col sm:items-end gap-3">
-              {/* Sliding Pill Switch: Deck / Index (Card-design-02 inspired) */}
               <div
                 role="tablist"
                 aria-label="Services view mode"
@@ -305,8 +586,8 @@ export default function ServicesSection() {
 
               <p className="font-mono text-[11px] text-[#F0EBD5]/75">
                 {viewMode === 'deck'
-                  ? 'Click side cards to rotate · click center to stack/fan'
-                  : 'Select any capability for full deliverables'}
+                  ? 'Click any card to bring forward · click center card to flip for details'
+                  : 'Click any card to flip and explore its requirements'}
               </p>
             </div>
           </div>
@@ -321,21 +602,17 @@ export default function ServicesSection() {
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="flex flex-col items-center"
               >
-                {/* 3D Fanned Tactile Card Stack */}
-                <div
-                  className={`service-deck relative mx-auto my-4 sm:my-6 w-[min(320px,calc(100vw-48px))] sm:w-[340px] h-[440px] sm:h-[470px] ${
-                    isCollapsed ? 'is-collapsed' : 'is-fanned'
-                  }`}
-                >
+                {/* 3D Fanned Tactile Flippable Card Stack */}
+                <div className="service-deck relative mx-auto my-4 sm:my-6 w-[min(332px,calc(100vw-40px))] sm:w-[360px] h-[465px] sm:h-[490px]">
                   {SERVICES.map((service, idx) => {
                     const palette = CARD_PALETTES[idx % CARD_PALETTES.length];
-                    // Map activeIndex always to slot 1 (center focus)
                     const relativeSlot = (idx - activeIndex + 1 + SERVICES.length) % SERVICES.length;
                     const isCenter = relativeSlot === 1;
-                    const slotStyle = getSlotTransform(relativeSlot, isCollapsed);
+                    const isFlipped = isCenter && flippedDeckId === service.id;
+                    const slotStyle = getSlotTransform(relativeSlot, isFlipped);
 
                     const transformValue =
-                      isCenter && !isCollapsed && tilt.active
+                      isCenter && !isFlipped && tilt.active
                         ? `translate3d(0px, -16px, 120px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(1.03)`
                         : slotStyle.transform;
 
@@ -344,24 +621,30 @@ export default function ServicesSection() {
                         key={service.id}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${service.fullTitle} — ${isCenter ? 'click to toggle stack' : 'bring to front'}`}
+                        aria-label={`${service.fullTitle} — ${
+                          isCenter
+                            ? isFlipped
+                              ? 'click to flip back'
+                              : 'click to flip and view details'
+                            : 'click to bring to front'
+                        }`}
+                        aria-pressed={isCenter ? isFlipped : undefined}
                         onClick={() => {
-                          if (isCollapsed) {
-                            setIsCollapsed(false);
-                            setActiveIndex(idx);
-                            setSweepKey((k) => k + 1);
-                          } else if (isCenter) {
-                            resetTilt();
-                            setIsCollapsed(true);
+                          if (isCenter) {
+                            toggleDeckFlip(service.id);
                           } else {
-                            selectService(idx);
+                            selectService(idx, false);
                           }
                         }}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            if (isCenter) openServiceDetail(service.id);
-                            else selectService(idx);
+                            if (isCenter) toggleDeckFlip(service.id);
+                            else selectService(idx, false);
+                          } else if (e.key === 'Escape' && isFlipped) {
+                            e.preventDefault();
+                            setFlippedDeckId(null);
+                            setExpandedDeckDeliverable(null);
                           } else if (e.key === 'ArrowRight') {
                             e.preventDefault();
                             stepService(1);
@@ -370,122 +653,50 @@ export default function ServicesSection() {
                             stepService(-1);
                           }
                         }}
-                        onMouseMove={(e) => handleCardMove(e, isCenter)}
+                        onMouseMove={(e) => handleCardMove(e, isCenter, isFlipped)}
                         onMouseLeave={() => isCenter && resetTilt()}
                         style={{
                           transform: transformValue,
                           opacity: slotStyle.opacity,
                           zIndex: slotStyle.zIndex,
-                          pointerEvents: slotStyle.pointerEvents || 'auto',
                         }}
-                        className={`service-card-3d absolute inset-0 rounded-[26px] border p-5 sm:p-6 flex flex-col cursor-pointer select-none shadow-[0_24px_56px_-18px_rgba(25,25,25,0.52)] ${
-                          palette.bg
-                        } ${isCenter && tilt.active ? 'is-interacting' : ''}`}
+                        className={`service-card-3d absolute inset-0 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#F0EBD5] focus-visible:outline-offset-4 rounded-[26px] ${
+                          isCenter && tilt.active && !isFlipped ? 'is-interacting' : ''
+                        }`}
                       >
-                        {/* Glare & radial mouse highlight clipped to card corners */}
-                        <div className="absolute inset-0 overflow-hidden rounded-[25px] pointer-events-none">
-                          {isCenter && !isCollapsed && (
-                            <div
-                              key={sweepKey}
-                              className="card-glare-sweep is-sweeping"
-                            />
-                          )}
-                          <div
-                            className="absolute inset-0 transition-opacity duration-200"
-                            style={{
-                              opacity: isCenter && tilt.active ? 1 : 0,
-                              background: `radial-gradient(circle 220px at ${tilt.mx}% ${tilt.my}%, rgba(255,255,255,0.2) 0%, transparent 70%)`,
+                        <div className={`service-card-flipper${isFlipped ? ' is-flipped' : ''}`}>
+                          <ServiceCardFront
+                            service={service}
+                            palette={palette}
+                            isCenter={isCenter}
+                            isFlipped={isFlipped}
+                            tilt={tilt}
+                            sweepKey={sweepKey}
+                            onFlip={() => {
+                              if (isCenter) toggleDeckFlip(service.id);
+                              else selectService(idx, true);
                             }}
                           />
-                        </div>
-
-                        {/* Layered Card Content with 3D Z-Depth */}
-                        <div
-                          className="relative z-10 flex h-full flex-col"
-                          style={{
-                            transform: isCenter && !isCollapsed ? 'translateZ(24px)' : 'translateZ(0px)',
-                            transformStyle: 'preserve-3d',
-                            transition: 'transform 0.5s cubic-bezier(0.34, 1.42, 0.64, 1)',
-                          }}
-                        >
-                          {/* Top Art Box */}
-                          <div
-                            className={`relative h-[160px] sm:h-[176px] w-full rounded-[16px] border p-4 flex items-center justify-center ${palette.artBg}`}
-                          >
-                            <div
-                              className="w-full h-full"
-                              style={{
-                                transform: isCenter && tilt.active ? 'translateZ(26px)' : 'translateZ(0px)',
-                                transition: 'transform 0.35s ease-out',
-                              }}
-                            >
-                              <ServiceCardGraphic
-                                id={service.id}
-                                accentHex={palette.accentHex}
-                                inkHex={palette.inkHex}
-                              />
-                            </div>
-
-                            {/* Floating Arrow Button */}
-                            <button
-                              type="button"
-                              aria-label={`Open ${service.fullTitle} details`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openServiceDetail(service.id);
-                              }}
-                              className={`absolute top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer ${palette.arrow}`}
-                              style={{
-                                transform: isCenter && !isCollapsed ? 'translateZ(34px)' : 'translateZ(0px)',
-                              }}
-                            >
-                              <ArrowUpRight size={17} />
-                            </button>
-
-                            <span
-                              className={`absolute bottom-3 right-3 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] ${palette.badge}`}
-                            >
-                              {service.number}
-                            </span>
-                          </div>
-
-                          {/* Card Info */}
-                          <div className="mt-5 flex-1">
-                            <p className={`font-mono text-[10px] uppercase tracking-[0.16em] ${palette.sub}`}>
-                              {service.deliverables.length} Deliverables
-                            </p>
-                            <h3 className="mt-1.5 font-condensed text-3xl sm:text-[34px] leading-[0.95] uppercase">
-                              {service.fullTitle}
-                            </h3>
-                            <p className={`mt-3 font-mono text-xs leading-relaxed ${palette.sub}`}>
-                              {service.summary}
-                            </p>
-                          </div>
-
-                          {/* Card Footer */}
-                          <div className="mt-auto pt-3">
-                            <div className={`h-px w-full ${palette.divider}`} />
-                            <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
-                              <span className={palette.sub}>CINQCLUB</span>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openServiceDetail(service.id);
-                                }}
-                                className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline cursor-pointer"
-                              >
-                                Details <ArrowUpRight size={12} />
-                              </button>
-                            </div>
-                          </div>
+                          <ServiceCardBack
+                            service={service}
+                            palette={palette}
+                            isFlipped={isFlipped}
+                            expandedIdx={expandedDeckDeliverable}
+                            onToggleDeliverable={(i) =>
+                              setExpandedDeckDeliverable((prev) => (prev === i ? null : i))
+                            }
+                            onFlipBack={() => {
+                              setFlippedDeckId(null);
+                              setExpandedDeckDeliverable(null);
+                            }}
+                          />
                         </div>
                       </div>
                     );
                   })}
                 </div>
 
-                {/* Bottom Card-Deck Control Bar (Card-design-01 inspired) */}
+                {/* Bottom Card-Deck Control Bar */}
                 <div className="mt-8 sm:mt-10 w-full max-w-xl border-t border-[#F0EBD5]/20 pt-4 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
                   <div className="flex items-center gap-3">
                     <span className="tabular-nums text-[#D8C96A]">
@@ -500,7 +711,7 @@ export default function ServicesSection() {
                           role="tab"
                           aria-selected={i === activeIndex}
                           aria-label={`Show ${item.fullTitle}`}
-                          onClick={() => selectService(i)}
+                          onClick={() => selectService(i, false)}
                           className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                             i === activeIndex
                               ? 'w-7 bg-[#F0EBD5]'
@@ -528,60 +739,105 @@ export default function ServicesSection() {
                     >
                       <ArrowRight size={15} />
                     </button>
-                    <a
-                      href={`#services/${encodeURIComponent(activeService.id)}`}
-                      className="ml-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#F0EBD5] text-[#191919] px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] hover:bg-[#D8C96A] transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => toggleDeckFlip(activeService.id)}
+                      className="ml-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#F0EBD5] text-[#191919] px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] hover:bg-[#D8C96A] transition-colors cursor-pointer"
                     >
-                      Explore <ArrowUpRight size={13} />
-                    </a>
+                      {isActiveFlipped ? (
+                        <>
+                          Flip front <RotateCcw size={13} />
+                        </>
+                      ) : (
+                        <>
+                          Flip details <RotateCw size={13} />
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
               </motion.div>
             ) : (
-              /* Clean Editorial Index View */
+              /* Flippable 2×2 Grid Index View (all 4 capabilities accessible at once) */
               <motion.div
                 key="index-view"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="border-b border-[#F0EBD5]/25"
+                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6"
               >
-                {SERVICES.map((service, index) => (
-                  <motion.a
-                    key={service.id}
-                    href={`#services/${encodeURIComponent(service.id)}`}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: index * 0.05 }}
-                    className="group relative flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-8 border-t border-[#F0EBD5]/25 py-7 sm:py-8 px-3 sm:px-5 -mx-3 sm:-mx-5 text-left transition-colors duration-200 hover:bg-[#F0EBD5] hover:text-[#191919] focus-visible:bg-[#F0EBD5] focus-visible:text-[#191919]"
-                  >
-                    <div className="flex items-start sm:items-center gap-4 sm:gap-8 min-w-0">
-                      <span className="font-mono text-xs sm:text-sm text-[#D8C96A] group-hover:text-[#8F001B] shrink-0 pt-1 sm:pt-0 transition-colors">
-                        {service.number}
-                      </span>
-                      <div className="min-w-0">
-                        <span className="block font-condensed text-[clamp(1.65rem,4.5vw,3.1rem)] leading-[0.98] uppercase">
-                          {service.fullTitle}
-                        </span>
-                        <p className="mt-2 font-mono text-xs sm:text-[13px] leading-relaxed text-[#F0EBD5]/75 group-hover:text-[#191919]/80 max-w-2xl transition-colors">
-                          {service.summary}
-                        </p>
-                      </div>
-                    </div>
+                {SERVICES.map((service, index) => {
+                  const palette = CARD_PALETTES[index % CARD_PALETTES.length];
+                  const isFlipped = Boolean(indexFlipped[service.id]);
+                  const expandedIdx =
+                    indexExpanded[service.id] !== undefined ? indexExpanded[service.id] : null;
 
-                    <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 pl-8 sm:pl-14 md:pl-0">
-                      <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.12em] rounded-full border border-[#F0EBD5]/30 px-3 py-1 text-[#F0EBD5]/85 group-hover:border-[#8F001B] group-hover:text-[#8F001B] transition-colors whitespace-nowrap">
-                        {service.deliverables.length} deliverables
-                      </span>
-                      <ArrowUpRight
-                        size={26}
-                        className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-[#8F001B]"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </motion.a>
-                ))}
+                  const toggleCard = () => {
+                    setIndexFlipped((prev) => {
+                      const nextFlipped = !prev[service.id];
+                      setIndexExpanded((exp) => ({
+                        ...exp,
+                        [service.id]: nextFlipped ? 0 : null,
+                      }));
+                      return { ...prev, [service.id]: nextFlipped };
+                    });
+                  };
+
+                  return (
+                    <motion.div
+                      key={service.id}
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, delay: index * 0.05 }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${service.fullTitle} — ${isFlipped ? 'click to flip back' : 'click to flip for details'}`}
+                      aria-pressed={isFlipped}
+                      onClick={toggleCard}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          toggleCard();
+                        } else if (e.key === 'Escape' && isFlipped) {
+                          e.preventDefault();
+                          setIndexFlipped((prev) => ({ ...prev, [service.id]: false }));
+                          setIndexExpanded((exp) => ({ ...exp, [service.id]: null }));
+                        }
+                      }}
+                      style={{ perspective: '1400px' }}
+                      className="relative h-[465px] sm:h-[475px] w-full cursor-pointer select-none rounded-[26px] focus-visible:outline-2 focus-visible:outline-[#F0EBD5] focus-visible:outline-offset-4"
+                    >
+                      <div className={`service-card-flipper${isFlipped ? ' is-flipped' : ''}`}>
+                        <ServiceCardFront
+                          service={service}
+                          palette={palette}
+                          isCenter={false}
+                          isFlipped={isFlipped}
+                          tilt={null}
+                          sweepKey={0}
+                          onFlip={toggleCard}
+                        />
+                        <ServiceCardBack
+                          service={service}
+                          palette={palette}
+                          isFlipped={isFlipped}
+                          expandedIdx={expandedIdx}
+                          onToggleDeliverable={(i) =>
+                            setIndexExpanded((exp) => ({
+                              ...exp,
+                              [service.id]: exp[service.id] === i ? null : i,
+                            }))
+                          }
+                          onFlipBack={() => {
+                            setIndexFlipped((prev) => ({ ...prev, [service.id]: false }));
+                            setIndexExpanded((exp) => ({ ...exp, [service.id]: null }));
+                          }}
+                        />
+                      </div>
+                    </motion.div>
+                  );
+                })}
               </motion.div>
             )}
           </AnimatePresence>
