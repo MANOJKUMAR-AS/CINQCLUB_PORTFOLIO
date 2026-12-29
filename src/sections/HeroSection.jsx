@@ -2,19 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import FloatingSymbols from '../components/FloatingSymbols';
-import TypedLine from '../components/TypedLine';
 import SectionFooter from '../components/SectionFooter';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const STUDIO_PILLARS = [
-  { value: '04', label: 'Core capabilities' },
-  { value: 'Custom', label: 'Built from scratch' },
-  { value: 'Direct', label: 'Studio workflow' },
-  { value: 'End-to-end', label: 'Design to launch' },
-];
 
 export default function HeroSection() {
   const sectionRef = useRef(null);
@@ -39,11 +30,6 @@ export default function HeroSection() {
     return () => mm.revert();
   }, []);
 
-  const scrollToSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
     <section
       id="home"
@@ -63,12 +49,12 @@ export default function HeroSection() {
           }}
         >
           <div className="w-full max-w-[1000px] lg:ml-auto xl:mr-auto">
-            {/* Eyebrow */}
+            {/* Eyebrow logo mark */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="mb-4 sm:mb-5 flex items-center gap-3.5"
+              className="mb-4 sm:mb-5 flex items-center"
             >
               <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 border border-[#191919]/15 bg-[#F0EBD5] p-1">
                 <img
@@ -76,10 +62,6 @@ export default function HeroSection() {
                   alt="CINQCLUB official logo"
                   className="w-full h-full object-contain"
                 />
-              </div>
-              <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#191919]/70 leading-snug">
-                <p className="text-[#8F001B] font-semibold">01 — Creative &amp; Tech Studio</p>
-                <p>Many Minds. One Goal.</p>
               </div>
             </motion.div>
 
@@ -139,8 +121,8 @@ export default function HeroSection() {
               </div>
             </div>
 
-            {/* Copy, typed statement & CTAs */}
-            <div className="mt-5 sm:mt-6 space-y-4">
+            {/* Description copy */}
+            <div className="mt-5 sm:mt-6">
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -150,63 +132,7 @@ export default function HeroSection() {
                 Web development, SEO &amp; marketing, video editing, and visual design —
                 crafted under one roof to turn ideas into crisp, modern digital experiences.
               </motion.p>
-
-              <div className="text-[11px] sm:text-xs text-[#191919]/75 min-h-[1.4em]">
-                <TypedLine
-                  text="while (curious) { design(); build(); ship(); }"
-                  speed={26}
-                  delay={600}
-                  cursorClassName="bg-[#8F001B]"
-                />
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-wrap items-center gap-3"
-              >
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('services')}
-                  className="group inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-full bg-[#191919] text-[#F0EBD5] px-6 py-2.5 font-mono text-xs tracking-[0.1em] uppercase hover:bg-[#8F001B] transition-all duration-200 active:scale-[0.97] cursor-pointer"
-                >
-                  <span>Explore Services</span>
-                  <ArrowUpRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('work')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[#191919]/35 text-[#191919] px-6 py-2.5 font-mono text-xs tracking-[0.1em] uppercase hover:border-[#191919] hover:bg-[#191919]/5 transition-all duration-200 active:scale-[0.97] cursor-pointer"
-                >
-                  <span>View Work</span>
-                  <ArrowDown size={14} />
-                </button>
-              </motion.div>
             </div>
-
-            {/* Clean minimal capability summary strip (inspired by Stackside/GringX proof cards — honest studio facts only) */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-7 sm:mt-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"
-            >
-              {STUDIO_PILLARS.map((pillar) => (
-                <div
-                  key={pillar.label}
-                  className="border border-[#191919]/12 bg-[#F0EBD5]/75 px-3.5 py-2.5 transition-colors duration-200 hover:border-[#8F001B]/45 hover:bg-[#FFFFFF]/55"
-                >
-                  <p className="font-condensed text-lg sm:text-xl leading-none text-[#191919] uppercase tracking-[0.02em]">
-                    {pillar.value}
-                  </p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#191919]/65">
-                    {pillar.label}
-                  </p>
-                </div>
-              ))}
-            </motion.div>
           </div>
         </div>
 

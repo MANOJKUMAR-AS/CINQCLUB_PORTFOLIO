@@ -218,7 +218,7 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
               />
             </span>
             <span className={`font-condensed text-base lg:text-lg tracking-[0.04em] uppercase leading-none whitespace-nowrap ${theme.brandText}`}>
-              CINQCLUB<sup className="text-[9px] ml-0.5">®</sup>
+              CINQCLUB
             </span>
           </button>
 
@@ -333,7 +333,7 @@ export default function Navbar({ activeTheme = 'cream', visible = true }) {
                 />
               </span>
               <span className="font-condensed text-lg tracking-[0.04em] uppercase leading-none">
-                CINQCLUB<sup className="text-[9px] ml-0.5">®</sup>
+                CINQCLUB
               </span>
             </button>
 

@@ -134,15 +134,6 @@ export default function FloatingSymbols() {
       <div aria-hidden="true" className="absolute bottom-4 left-4 w-5 h-5 border-b border-l border-[#F0EBD5]/40" />
       <div aria-hidden="true" className="absolute bottom-4 right-4 w-5 h-5 border-b border-r border-[#F0EBD5]/40" />
 
-      {/* Top poster captions */}
-      <div
-        aria-hidden="true"
-        className="absolute top-4 inset-x-10 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] uppercase text-[#F0EBD5]/70"
-      >
-        <span>studio.mark</span>
-        <span>01</span>
-      </div>
-
       {/* Tilting 3D spinning tool orbit stage */}
       <div
         className={`tool-orbit-stage relative flex items-center justify-center w-full max-w-[360px] aspect-square${
@@ -280,13 +271,12 @@ export default function FloatingSymbols() {
         </div>
       </div>
 
-      {/* Bottom poster captions */}
+      {/* Bottom poster caption */}
       <div
         aria-hidden="true"
         className="absolute bottom-4 inset-x-10 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase text-[#F0EBD5]/70"
       >
         <span>web · seo · edit · design</span>
-        <span>®</span>
       </div>
     </div>
   );
