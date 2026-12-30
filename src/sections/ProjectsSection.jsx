@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, X } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import SectionFooter from '../components/SectionFooter';
 
@@ -23,7 +23,23 @@ export default function ProjectsSection() {
   const [mode, setMode] = useState('preview'); // 'preview' | 'specs' | 'finish'
   const [swatchIndex, setSwatchIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [isVideoPaused, setIsVideoPaused] = useState(true);
+  const [videoError, setVideoError] = useState('');
+  const [videoTime, setVideoTime] = useState({ current: 0, duration: 0 });
+  const [videoSrcIndex, setVideoSrcIndex] = useState(0);
+  const [blobVideoUrl, setBlobVideoUrl] = useState('');
 
+  const formatVideoTime = (sec) => {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const whole = Math.floor(sec);
+    const m = Math.floor(whole / 60);
+    const s = whole % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  };
+
+  const previewVideoRef = useRef(null);
+  const userPausedRef = useRef(false);
+  const blobUrlRef = useRef('');
   const tabRefs = useRef([]);
   const [tabIndicator, setTabIndicator] = useState({ left: 0, width: 0 });
 
@@ -64,6 +80,104 @@ export default function ProjectsSection() {
   const currentProject = PROJECTS[activeIndex] || PROJECTS[0];
   const currentFinish = FINISH_SWATCHES[swatchIndex] || FINISH_SWATCHES[0];
   const cardSurface = mode === 'finish' ? currentFinish : FINISH_SWATCHES[0];
+
+  const videoSources = [currentProject.videoWebm, currentProject.video].filter(Boolean);
+  const activeVideoSrc = blobVideoUrl || videoSources[videoSrcIndex] || '';
+
+  useEffect(() => {
+    userPausedRef.current = false;
+    setVideoError('');
+    setIsVideoPaused(true);
+    setVideoTime({ current: 0, duration: 0 });
+    setVideoSrcIndex(0);
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = '';
+    }
+    setBlobVideoUrl('');
+  }, [activeIndex, mode, currentProject.video, currentProject.videoWebm]);
+
+  useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = '';
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (mode !== 'preview' || !activeVideoSrc) return;
+    const videoEl = previewVideoRef.current;
+    if (!videoEl || userPausedRef.current) return;
+
+    videoEl.defaultMuted = true;
+    videoEl.muted = true;
+    videoEl.playsInline = true;
+    const p = videoEl.play();
+    if (p && typeof p.then === 'function') {
+      p.catch(() => {
+        if (!videoEl.paused) return;
+        setIsVideoPaused(true);
+      });
+    }
+  }, [mode, activeVideoSrc]);
+
+  const handlePreviewVideoError = async (e) => {
+    const el = e.currentTarget;
+    const err = el.error;
+
+    // 1. Try next direct format (.webm -> .mp4)
+    if (!blobVideoUrl && videoSrcIndex + 1 < videoSources.length) {
+      setVideoSrcIndex((prev) => prev + 1);
+      return;
+    }
+
+    // 2. Fallback: fetch the MP4/WebM directly as a same-origin Blob URL (bypasses Range/206 quirks)
+    if (!blobVideoUrl) {
+      for (const candidate of videoSources) {
+        try {
+          const res = await fetch(candidate);
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          blobUrlRef.current = url;
+          setBlobVideoUrl(url);
+          setVideoError('');
+          return;
+        } catch {
+          // try next candidate
+        }
+      }
+    }
+
+    const mp4Support = el.canPlayType('video/mp4; codecs="avc1.42E01E"') || 'no';
+    const webmSupport = el.canPlayType('video/webm; codecs="vp9"') || 'no';
+    setVideoError(
+      `code=${err?.code ?? 'none'} ns=${el.networkState} rs=${el.readyState} mp4=${mp4Support} webm=${webmSupport}`
+    );
+    setIsVideoPaused(true);
+  };
+
+  const togglePreviewVideo = (e) => {
+    e.stopPropagation();
+    const videoEl = previewVideoRef.current;
+    if (!videoEl) return;
+    if (videoEl.paused || videoEl.ended) {
+      userPausedRef.current = false;
+      videoEl.defaultMuted = true;
+      videoEl.muted = true;
+      const p = videoEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          setIsVideoPaused(true);
+        });
+      }
+    } else {
+      userPausedRef.current = true;
+      videoEl.pause();
+    }
+  };
 
   const cycleProject = (dir) => {
     if (PROJECTS.length <= 1) return;
@@ -201,7 +315,7 @@ export default function ProjectsSection() {
                           exit={{ opacity: 0, y: -8 }}
                           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                           className={`absolute inset-0 rounded-[16px] overflow-hidden border flex flex-col items-center justify-center text-center ${
-                            currentProject.image ? 'p-0' : 'p-6'
+                            currentProject.video || currentProject.image ? 'p-0' : 'p-6'
                           }`}
                           style={{
                             borderColor: cardSurface.line,
@@ -211,7 +325,91 @@ export default function ProjectsSection() {
                                 : 'rgba(25,25,25,0.04)',
                           }}
                         >
-                          {currentProject.image ? (
+                          {currentProject.video ? (
+                            <div className="flex flex-col w-full h-full bg-[#191919]">
+                              <div className="relative flex-1 min-h-0 w-full flex items-center justify-center bg-[#191919]">
+                                <video
+                                  key={`${currentProject.id}-${activeVideoSrc}`}
+                                  ref={previewVideoRef}
+                                  src={activeVideoSrc}
+                                  autoPlay
+                                  muted
+                                  loop
+                                  playsInline
+                                  preload="auto"
+                                  style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
+                                  onLoadedMetadata={(e) => {
+                                    setVideoTime({
+                                      current: e.currentTarget.currentTime || 0,
+                                      duration: e.currentTarget.duration || 0,
+                                    });
+                                  }}
+                                  onTimeUpdate={(e) => {
+                                    setVideoTime({
+                                      current: e.currentTarget.currentTime || 0,
+                                      duration: e.currentTarget.duration || 0,
+                                    });
+                                  }}
+                                  onCanPlay={(e) => {
+                                    const el = e.currentTarget;
+                                    setVideoError('');
+                                    if (!userPausedRef.current && el.paused) {
+                                      el.defaultMuted = true;
+                                      el.muted = true;
+                                      el.play().catch(() => {});
+                                    }
+                                  }}
+                                  onPlay={() => {
+                                    setVideoError('');
+                                    setIsVideoPaused(false);
+                                  }}
+                                  onPlaying={() => {
+                                    setVideoError('');
+                                    setIsVideoPaused(false);
+                                  }}
+                                  onPause={() => setIsVideoPaused(true)}
+                                  onError={handlePreviewVideoError}
+                                  aria-label={`${currentProject.title} montage preview`}
+                                  className="relative z-10 block w-full h-full object-contain object-center pointer-events-none"
+                                />
+                                {videoError && (
+                                  <p className="absolute inset-0 z-20 flex items-center justify-center bg-[#191919]/92 px-4 font-mono text-[10px] leading-relaxed text-[#F0EBD5]/85 text-center break-all">
+                                    Unable to play preview video ({videoError}).
+                                  </p>
+                                )}
+                              </div>
+                              <div className="shrink-0 flex items-center justify-between gap-2 border-t border-[#F0EBD5]/12 bg-[#191919] px-3.5 py-2 font-mono text-[10px] sm:text-[11px] text-[#F0EBD5]">
+                                <span className="inline-flex items-center gap-1.5 truncate text-[#F0EBD5]/85 tabular-nums">
+                                  <span
+                                    aria-hidden="true"
+                                    className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                                      isVideoPaused || videoError ? 'bg-[#F0EBD5]/40' : 'bg-[#D8C96A] animate-pulse'
+                                    }`}
+                                  />
+                                  {videoTime.duration > 0
+                                    ? `Montage · ${formatVideoTime(videoTime.current)} / ${formatVideoTime(videoTime.duration)}`
+                                    : 'Montage Reel · 5 Clips'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onPointerDown={(e) => e.stopPropagation()}
+                                  onClick={togglePreviewVideo}
+                                  aria-label={isVideoPaused ? 'Play montage preview' : 'Pause montage preview'}
+                                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F0EBD5] text-[#191919] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] hover:bg-[#8F001B] hover:text-[#F0EBD5] transition-colors cursor-pointer"
+                                >
+                                  {isVideoPaused ? (
+                                    <>
+                                      <Play size={10} /> Play
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Pause size={10} /> Pause
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          ) : currentProject.image ? (
                             <div className="flex flex-col w-full h-full bg-[#191919]">
                               <div className="relative flex-1 min-h-0 w-full flex items-center justify-center p-2">
                                 <img
@@ -525,6 +723,27 @@ export default function ProjectsSection() {
                   <p className="font-mono text-xs sm:text-sm font-bold text-[#191919]">
                     {selectedProject.subtitle}
                   </p>
+                )}
+
+                {selectedProject.video && (
+                  <div className="overflow-hidden rounded-2xl border border-[#191919]/15 bg-[#191919] aspect-video">
+                    <video
+                      key={`modal-${selectedProject.video}`}
+                      controls
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      aria-label={`${selectedProject.title} montage video`}
+                      className="w-full h-full object-contain object-center"
+                    >
+                      {selectedProject.videoWebm && (
+                        <source src={selectedProject.videoWebm} type="video/webm" />
+                      )}
+                      <source src={selectedProject.video} type="video/mp4" />
+                    </video>
+                  </div>
                 )}
 
                 <div>

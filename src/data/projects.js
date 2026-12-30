@@ -53,11 +53,14 @@ export const PROJECTS = [
     commandStatus: 'COMPLETED',
     technologies: [],
     theme: 'cream',
-    visual: 'placeholder',
+    visual: 'video',
     year: '',
     status: 'Completed',
     link: '',
     image: '',
+    video: '/videos/dental-clinic-montage.mp4',
+    videoWebm: '/videos/dental-clinic-montage.webm',
+    poster: '/images/dental-clinic-poster.jpg',
     outcome:
       "A professionally edited anniversary video designed to celebrate the clinic's milestone and create engaging digital content for its audience.",
     deliverables: [
