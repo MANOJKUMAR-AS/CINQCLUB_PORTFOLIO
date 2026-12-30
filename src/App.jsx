@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
-import BrandMarquee from './components/BrandMarquee';
 import OpeningIntro from './sections/OpeningIntro';
 import HeroSection from './sections/HeroSection';
 import ServicesSection from './sections/ServicesSection';
@@ -197,14 +196,11 @@ export default function App() {
         <>
           <main>
             <HeroSection introDone={introDone} onOpenServices={handleOpenServices} />
-            <BrandMarquee />
             <ProjectsSection />
-            <BrandMarquee reverse />
             <ContactSection
               prefillSubject={prefillSubject}
               onPrefillConsumed={handlePrefillConsumed}
             />
-            <BrandMarquee />
             <FeedbackSection />
           </main>
 

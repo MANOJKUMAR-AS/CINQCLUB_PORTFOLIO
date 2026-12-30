@@ -6,13 +6,6 @@ import ServiceDeckHero from '../components/ServiceDeckHero';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TICKER_ITEMS = [
-  { label: 'WEB DEVELOPMENT', index: 0 },
-  { label: 'SEO ANALYSIS & MARKETING', index: 1 },
-  { label: 'VIDEO EDITING', index: 2 },
-  { label: 'VISUAL DESIGNING', index: 3 },
-];
-
 export default function HeroSection({ introDone = true, onOpenServices }) {
   const sectionRef = useRef(null);
   const leftColRef = useRef(null);
@@ -64,7 +57,7 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
       data-nav-theme="cream"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[100svh] w-full bg-[#EDE8D0] text-[#191919] pt-16 md:pt-20 flex flex-col justify-between overflow-x-clip"
+      className="relative min-h-[100svh] w-full bg-[#EDE8D0] text-[#191919] pt-20 md:pt-24 flex flex-col justify-between overflow-x-clip"
     >
       {/* Subtle Architectural Grid Texture */}
       <div
@@ -218,38 +211,13 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
         </div>
       </div>
 
-      {/* Bottom Elements: Interactive Service Ticker + Scroll Indicator */}
+      {/* Bottom Studio Bar */}
       <div className="relative z-10 w-full border-t border-[#191919]/15 bg-[#EDE8D0]/90">
-        <div className="border-b border-[#191919]/10 py-2 overflow-hidden">
-          <div className="brand-marquee-track flex w-max items-center font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-[#191919]/70">
-            {[0, 1].map((half) => (
-              <div key={half} className="flex items-center shrink-0">
-                {[0, 1, 2].map((rep) =>
-                  TICKER_ITEMS.map((item) => (
-                    <span key={`${half}-${rep}-${item.label}`} className="flex items-center">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenServices?.({ serviceIndex: item.index, flipped: true })
-                        }
-                        className="px-4 sm:px-6 hover:text-[#8F001B] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        {item.label}
-                      </button>
-                      <span className="text-[#8F001B]">/</span>
-                    </span>
-                  ))
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-3 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => onOpenServices?.({ serviceIndex: 0, flipped: false })}
-            className="font-mono text-[10px] sm:text-xs tracking-[0.16em] uppercase text-[#191919]/70 hover:text-[#8F001B] transition-colors cursor-pointer"
+            className="font-mono text-[10px] sm:text-xs tracking-[0.16em] uppercase text-[#191919]/75 hover:text-[#8F001B] transition-colors cursor-pointer"
           >
             FIVE MINDS. ONE EXECUTION. — OPEN SERVICES ↗
           </button>
@@ -257,17 +225,10 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
           <button
             type="button"
             onClick={() => scrollToSection('work')}
-            className="group inline-flex items-center gap-2.5 font-mono text-[10px] sm:text-xs tracking-[0.14em] uppercase text-[#8F001B] hover:text-[#191919] transition-colors duration-200 cursor-pointer"
+            className="group inline-flex items-center gap-2 font-mono text-[10px] sm:text-xs tracking-[0.14em] uppercase text-[#8F001B] hover:text-[#191919] transition-colors duration-200 cursor-pointer"
             aria-label="Scroll to selected work"
           >
             <span>SCROLL TO EXPLORE</span>
-            <span className="relative w-8 h-[1px] bg-[#8F001B]/35 overflow-hidden">
-              <motion.span
-                animate={reducedMotion ? {} : { x: ['-100%', '100%'] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-y-0 left-0 w-1/2 bg-[#8F001B]"
-              />
-            </span>
             <span className="transition-transform duration-200 group-hover:translate-y-0.5">↓</span>
           </button>
         </div>

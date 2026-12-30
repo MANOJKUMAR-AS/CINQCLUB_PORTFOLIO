@@ -79,7 +79,7 @@ export default function ServiceDeckHero({
     window.setTimeout(() => {
       setIsDealing(false);
       onOpenServices?.({ serviceIndex, flipped });
-    }, 560);
+    }, 420);
   };
 
   // Responsive spacing & card geometry scaled to container width
@@ -116,22 +116,12 @@ export default function ServiceDeckHero({
         }}
       />
 
-      {/* Restrained Doctor Strange Geometric Astrolabe Ring Behind the Fan */}
-      <motion.svg
+      {/* Clean Static Architectural Circle Guide Behind the Fan */}
+      <svg
         viewBox="0 0 440 440"
-        animate={
-          isDealing
-            ? { rotate: 240, scale: 1.18, opacity: 0.95 }
-            : reducedMotion
-              ? {}
-              : { rotate: 360, scale: 1, opacity: 0.55 }
-        }
-        transition={
-          isDealing
-            ? { duration: 0.56, ease: [0.22, 1, 0.36, 1] }
-            : { duration: 72, repeat: Infinity, ease: 'linear' }
-        }
-        className="pointer-events-none absolute w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] lg:w-[470px] lg:h-[470px]"
+        className={`pointer-events-none absolute w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] lg:w-[470px] lg:h-[470px] transition-all duration-400 ${
+          isDealing ? 'scale-110 opacity-20' : 'scale-100 opacity-55'
+        }`}
         aria-hidden="true"
       >
         <circle
@@ -139,38 +129,19 @@ export default function ServiceDeckHero({
           cy="220"
           r="204"
           fill="none"
-          stroke={isDealing ? '#8F001B' : 'rgba(143, 0, 27, 0.28)'}
-          strokeWidth={isDealing ? '2' : '1.1'}
+          stroke="rgba(143, 0, 27, 0.24)"
+          strokeWidth="1.1"
           strokeDasharray="8 6"
         />
         <circle
           cx="220"
           cy="220"
-          r="176"
+          r="172"
           fill="none"
-          stroke={isDealing ? '#D8C96A' : 'rgba(25, 25, 25, 0.14)'}
-          strokeWidth={isDealing ? '1.8' : '1'}
+          stroke="rgba(25, 25, 25, 0.12)"
+          strokeWidth="1"
         />
-        <rect
-          x="96"
-          y="96"
-          width="248"
-          height="248"
-          fill="none"
-          stroke={isDealing ? '#8F001B' : 'rgba(143, 0, 27, 0.14)'}
-          strokeWidth="1.1"
-        />
-        <rect
-          x="96"
-          y="96"
-          width="248"
-          height="248"
-          fill="none"
-          stroke={isDealing ? '#D8C96A' : 'rgba(25, 25, 25, 0.12)'}
-          strokeWidth="1.1"
-          transform="rotate(45 220 220)"
-        />
-      </motion.svg>
+      </svg>
 
       {/* Parallax 3D Fan Stage */}
       <div
@@ -195,29 +166,50 @@ export default function ServiceDeckHero({
           const restRotate = item.slot * 9.5;
           const restZ = -Math.abs(item.slot) * 34 + (isCrest ? 36 : 0);
 
-          // Hover "draw card from hand" motion
+          // UNO-style crisp deck separation when clicked (no spin)
+          const serviceSlotMap = [-1.5, -0.5, 0.5, 1.5];
+          const dealServiceSlot =
+            item.kind === 'service' ? serviceSlotMap[item.serviceIndex] : 0;
+          const isChosenCard = item.kind === 'service' && item.serviceIndex === dealTargetIdx;
+
           const targetX = isDealing
-            ? (item.kind === 'service' && item.serviceIndex === dealTargetIdx ? 0 : item.slot * 26)
+            ? isCrest
+              ? 0
+              : dealServiceSlot * Math.round(138 * spreadScale)
             : isHovered
               ? item.slot * xStep * 0.94
               : restX;
           const targetY = isDealing
-            ? (item.kind === 'service' && item.serviceIndex === dealTargetIdx ? -18 : 0)
+            ? isCrest
+              ? 38
+              : isChosenCard
+                ? -26
+                : 6
             : isHovered
               ? -36
               : restY;
           const targetRotate = isDealing
-            ? (isCrest ? 180 : item.slot * 14 + 360)
+            ? isCrest
+              ? 0
+              : dealServiceSlot * 4.5
             : isHovered
               ? 0
               : restRotate;
-          const targetZ = isDealing ? (isCrest ? -80 : 60) : isHovered ? 95 : restZ;
+          const targetZ = isDealing
+            ? isCrest
+              ? -60
+              : isChosenCard
+                ? 85
+                : 15
+            : isHovered
+              ? 95
+              : restZ;
           const targetScale = isDealing
             ? isCrest
-              ? 0.72
-              : item.serviceIndex === dealTargetIdx
+              ? 0.82
+              : isChosenCard
                 ? 1.08
-                : 0.88
+                : 0.96
             : isHovered
               ? 1.06
               : 1;

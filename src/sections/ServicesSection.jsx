@@ -399,15 +399,14 @@ function ServiceCardFront({
 }
 
 // Slot mapping for 4-card tactile fanned deck
-function getSlotTransform(relativeSlot, isFlipped, isSummoning, idx) {
+function getSlotTransform(relativeSlot, isFlipped, isSummoning) {
   if (isSummoning) {
-    const angle = (idx * Math.PI) / 2 - 0.6;
-    const tx = Math.round(Math.cos(angle) * 210);
-    const ty = Math.round(Math.sin(angle) * 145);
+    // Stacked UNO deck at center before fanning out cleanly
+    const stackOffset = relativeSlot - 1;
     return {
-      transform: `translate3d(${tx}px, ${ty}px, -120px) rotateZ(${idx * 90 - 160}deg) rotateY(48deg) scale(0.68)`,
-      opacity: 0.45,
-      zIndex: 4 - idx,
+      transform: `translate3d(${stackOffset * 5}px, ${Math.abs(stackOffset) * 3}px, ${-Math.abs(stackOffset) * 22}px) rotateZ(${stackOffset * 1.8}deg) scale(0.96)`,
+      opacity: 0.92,
+      zIndex: relativeSlot === 1 ? 12 : 8 - Math.abs(stackOffset),
     };
   }
 
@@ -457,7 +456,6 @@ export default function ServicesSection({
   const [flippedDeckId, setFlippedDeckId] = useState(null);
   const [expandedDeckDeliverable, setExpandedDeckDeliverable] = useState(null);
   const [isSummoning, setIsSummoning] = useState(Boolean(onBackHome));
-  const [showMandala, setShowMandala] = useState(Boolean(onBackHome));
 
   useEffect(() => {
     const idx = initialIndex >= 0 && initialIndex < SERVICES.length ? initialIndex : 0;
@@ -477,14 +475,12 @@ export default function ServicesSection({
 
     if (prefersReduced) {
       setIsSummoning(false);
-      setShowMandala(false);
       setFlippedDeckId(initialFlipped ? SERVICES[idx].id : null);
       setExpandedDeckDeliverable(initialFlipped ? 0 : null);
       return;
     }
 
     setIsSummoning(true);
-    setShowMandala(true);
     setFlippedDeckId(null);
     setExpandedDeckDeliverable(null);
 
@@ -496,17 +492,12 @@ export default function ServicesSection({
       ? window.setTimeout(() => {
           setFlippedDeckId(SERVICES[idx].id);
           setExpandedDeckDeliverable(0);
-        }, 560)
+        }, 520)
       : null;
-
-    const mandalaTimer = window.setTimeout(() => {
-      setShowMandala(false);
-    }, 1150);
 
     return () => {
       window.clearTimeout(alignTimer);
       if (flipTimer) window.clearTimeout(flipTimer);
-      window.clearTimeout(mandalaTimer);
     };
   }, [initialIndex, initialFlipped, onBackHome]);
 
@@ -692,60 +683,12 @@ export default function ServicesSection({
               >
                 {/* 3D Fanned Tactile Flippable Card Stack */}
                 <div className="service-deck relative mx-auto my-4 sm:my-6 w-[min(332px,calc(100vw-40px))] sm:w-[360px] h-[465px] sm:h-[490px]">
-                  {/* Doctor Strange rotating mandala behind the deck during alignment */}
-                  <AnimatePresence>
-                    {showMandala && (
-                      <motion.svg
-                        key="deck-mandala"
-                        viewBox="0 0 420 420"
-                        initial={{ scale: 0.45, rotate: 0, opacity: 0 }}
-                        animate={{ scale: 1.25, rotate: 240, opacity: [0, 0.85, 0] }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-                        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[540px] sm:h-[540px]"
-                        style={{ zIndex: 0 }}
-                        aria-hidden="true"
-                      >
-                        <circle
-                          cx="210"
-                          cy="210"
-                          r="192"
-                          fill="none"
-                          stroke="#D8C96A"
-                          strokeWidth="1.8"
-                          strokeDasharray="10 6"
-                        />
-                        <circle cx="210" cy="210" r="164" fill="none" stroke="#F0EBD5" strokeWidth="1" opacity="0.55" />
-                        <rect
-                          x="92"
-                          y="92"
-                          width="236"
-                          height="236"
-                          fill="none"
-                          stroke="#D8C96A"
-                          strokeWidth="1.5"
-                        />
-                        <rect
-                          x="92"
-                          y="92"
-                          width="236"
-                          height="236"
-                          fill="none"
-                          stroke="#F0EBD5"
-                          strokeWidth="1.2"
-                          opacity="0.7"
-                          transform="rotate(45 210 210)"
-                        />
-                      </motion.svg>
-                    )}
-                  </AnimatePresence>
-
                   {SERVICES.map((service, idx) => {
                     const palette = CARD_PALETTES[idx % CARD_PALETTES.length];
                     const relativeSlot = (idx - activeIndex + 1 + SERVICES.length) % SERVICES.length;
                     const isCenter = relativeSlot === 1;
                     const isFlipped = isCenter && flippedDeckId === service.id;
-                    const slotStyle = getSlotTransform(relativeSlot, isFlipped, isSummoning, idx);
+                    const slotStyle = getSlotTransform(relativeSlot, isFlipped, isSummoning);
 
                     const transformValue =
                       isCenter && !isFlipped && tilt.active

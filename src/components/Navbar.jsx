@@ -114,6 +114,7 @@ export default function Navbar({
 
   useEffect(() => {
     window.addEventListener('resize', measurePill);
+    document.fonts?.ready?.then(measurePill);
     return () => window.removeEventListener('resize', measurePill);
   }, [measurePill]);
 
@@ -231,17 +232,17 @@ export default function Navbar({
           <button
             type="button"
             onClick={() => scrollToSection('home')}
-            className={`group flex shrink-0 items-center gap-2.5 rounded-full border pl-1.5 pr-4 py-1.5 backdrop-blur-xl transition-all duration-300 cursor-pointer ${theme.pillFrame}`}
+            className={`group flex shrink-0 items-center gap-3 rounded-full border pl-2 pr-5 py-2 backdrop-blur-xl transition-all duration-300 cursor-pointer ${theme.pillFrame}`}
             aria-label="CINQCLUB Home"
           >
-            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border p-1 transition-transform duration-300 group-hover:rotate-6 ${theme.logoWrap}`}>
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border p-1.5 transition-transform duration-300 group-hover:rotate-6 ${theme.logoWrap}`}>
               <img
                 src="/images/cinqclub-logo.png"
                 alt="CINQCLUB official logo"
                 className="h-full w-full object-contain"
               />
             </span>
-            <span className={`font-condensed text-base lg:text-lg tracking-[0.04em] uppercase leading-none whitespace-nowrap ${theme.brandText}`}>
+            <span className={`font-condensed text-xl lg:text-[22px] tracking-[0.04em] uppercase leading-none whitespace-nowrap ${theme.brandText}`}>
               CINQCLUB
             </span>
           </button>
@@ -250,7 +251,7 @@ export default function Navbar({
           <nav
             aria-label="Primary navigation"
             onMouseLeave={() => setHoveredIdx(null)}
-            className={`relative inline-flex items-center rounded-full border p-1.5 backdrop-blur-xl transition-all duration-300 ${theme.pillFrame}`}
+            className={`relative inline-flex items-center rounded-full border p-2 backdrop-blur-xl transition-all duration-300 ${theme.pillFrame}`}
           >
             <div ref={stageRef} className="relative inline-flex items-center">
               {/* Sliding spring pill capsule */}
@@ -273,7 +274,7 @@ export default function Navbar({
               )}
 
               {/* Base muted link layer */}
-              <ul className="relative flex items-center gap-0.5 lg:gap-1 font-mono text-[11px] lg:text-xs tracking-[0.04em]">
+              <ul className="relative flex items-center gap-1 lg:gap-1.5 font-mono text-xs lg:text-[13.5px] tracking-[0.04em]">
                 {NAV_LINKS.map((item, idx) => (
                   <li key={item.key} className="flex">
                     <button
@@ -285,7 +286,7 @@ export default function Navbar({
                       onMouseEnter={() => setHoveredIdx(idx)}
                       onKeyDown={(e) => handleNavKeyDown(e, idx)}
                       aria-current={activeSection === item.target ? 'location' : undefined}
-                      className={`relative z-10 inline-flex min-h-[34px] items-center rounded-full px-3.5 lg:px-4 whitespace-nowrap transition-colors duration-200 cursor-pointer ${theme.mutedLink}`}
+                      className={`relative z-10 inline-flex min-h-[42px] items-center rounded-full px-4 lg:px-5 whitespace-nowrap transition-colors duration-200 cursor-pointer ${theme.mutedLink}`}
                     >
                       {item.label}
                     </button>
@@ -307,11 +308,11 @@ export default function Navbar({
                     damping: 33,
                     mass: 0.7,
                   }}
-                  className={`pointer-events-none absolute inset-0 z-20 flex items-center gap-0.5 lg:gap-1 font-mono text-[11px] lg:text-xs tracking-[0.04em] ${theme.activeInk}`}
+                  className={`pointer-events-none absolute inset-0 z-20 flex items-center gap-1 lg:gap-1.5 font-mono text-xs lg:text-[13.5px] tracking-[0.04em] ${theme.activeInk}`}
                 >
                   {NAV_LINKS.map((item) => (
                     <li key={item.key} className="flex">
-                      <span className="inline-flex min-h-[34px] items-center px-3.5 lg:px-4 whitespace-nowrap">
+                      <span className="inline-flex min-h-[42px] items-center px-4 lg:px-5 whitespace-nowrap">
                         {item.label}
                       </span>
                     </li>
@@ -325,10 +326,10 @@ export default function Navbar({
           <button
             type="button"
             onClick={() => scrollToSection('contact')}
-            className={`hidden lg:inline-flex shrink-0 min-h-[40px] items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.1em] transition-all duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap ${theme.cta}`}
+            className={`hidden lg:inline-flex shrink-0 min-h-[48px] items-center gap-2.5 rounded-full px-6 py-2.5 font-mono text-xs lg:text-[13px] uppercase tracking-[0.1em] transition-all duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap ${theme.cta}`}
           >
             <span>Start Project</span>
-            <ArrowUpRight size={14} />
+            <ArrowUpRight size={16} />
           </button>
         </div>
 
@@ -337,7 +338,7 @@ export default function Navbar({
           className={`md:hidden border-b backdrop-blur-xl transition-all duration-300 ${theme.mobileBar}`}
         >
           <div
-            className="flex h-14 items-center justify-between gap-3"
+            className="flex h-16 items-center justify-between gap-3"
             style={{
               paddingLeft: 'max(1rem, env(safe-area-inset-left))',
               paddingRight: 'max(1rem, env(safe-area-inset-right))',
@@ -346,17 +347,17 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => scrollToSection('home')}
-              className="flex min-h-[44px] items-center gap-2.5 cursor-pointer"
+              className="flex min-h-[44px] items-center gap-3 cursor-pointer"
               aria-label="CINQCLUB Home"
             >
-              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border p-0.5 ${theme.logoWrap}`}>
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border p-1 ${theme.logoWrap}`}>
                 <img
                   src="/images/cinqclub-logo.png"
                   alt="CINQCLUB official logo"
                   className="h-full w-full object-contain"
                 />
               </span>
-              <span className="font-condensed text-lg tracking-[0.04em] uppercase leading-none">
+              <span className="font-condensed text-xl tracking-[0.04em] uppercase leading-none">
                 CINQCLUB
               </span>
             </button>
