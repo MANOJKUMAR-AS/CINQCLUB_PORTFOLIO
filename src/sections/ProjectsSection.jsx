@@ -200,7 +200,9 @@ export default function ProjectsSection() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -8 }}
                           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                          className="absolute inset-0 rounded-[16px] overflow-hidden border flex flex-col items-center justify-center p-6 text-center"
+                          className={`absolute inset-0 rounded-[16px] overflow-hidden border flex flex-col items-center justify-center text-center ${
+                            currentProject.image ? 'p-0' : 'p-6'
+                          }`}
                           style={{
                             borderColor: cardSurface.line,
                             backgroundColor:
@@ -210,12 +212,33 @@ export default function ProjectsSection() {
                           }}
                         >
                           {currentProject.image ? (
-                            <img
-                              src={currentProject.image}
-                              alt={`${currentProject.title} preview`}
-                              draggable={false}
-                              className="w-full h-full object-cover rounded-[12px]"
-                            />
+                            <div className="flex flex-col w-full h-full bg-[#191919]">
+                              <div className="relative flex-1 min-h-0 w-full flex items-center justify-center p-2">
+                                <img
+                                  src={currentProject.image}
+                                  alt={`${currentProject.title} preview`}
+                                  draggable={false}
+                                  className="w-full h-full object-contain object-center"
+                                />
+                              </div>
+                              {currentProject.link && (
+                                <a
+                                  href={currentProject.link}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  onPointerDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="shrink-0 flex items-center justify-between gap-2 border-t border-[#F0EBD5]/12 bg-[#191919] px-3.5 py-2.5 font-mono text-[10px] sm:text-[11px] text-[#F0EBD5] hover:text-[#D8C96A] transition-colors"
+                                >
+                                  <span className="truncate">
+                                    {currentProject.link.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                                  </span>
+                                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F0EBD5] text-[#191919] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] hover:bg-[#8F001B] hover:text-[#F0EBD5] transition-colors">
+                                    Live <ArrowUpRight size={11} />
+                                  </span>
+                                </a>
+                              )}
+                            </div>
                           ) : (
                             <div className="relative w-full h-full border border-dashed flex flex-col items-center justify-center p-5" style={{ borderColor: cardSurface.accent }}>
                               <p className="font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: cardSurface.accent }}>
@@ -225,7 +248,7 @@ export default function ProjectsSection() {
                                 {currentProject.index}
                               </p>
                               <p className="mt-2 font-mono text-[11px] max-w-[220px]" style={{ color: cardSurface.muted }}>
-                                Screenshots &amp; live preview will appear once approved.
+                                {currentProject.subtitle || 'Screenshots & live preview will appear once approved.'}
                               </p>
                             </div>
                           )}
@@ -243,10 +266,14 @@ export default function ProjectsSection() {
                         >
                           {[
                             ['Status', currentProject.status],
-                            ['Category', currentProject.category],
-                            ['Command', currentProject.command || '—'],
-                            ['Year', currentProject.year || 'Pending'],
-                          ].map(([label, value]) => (
+                            ['Category', currentProject.shortCategory || currentProject.category],
+                            currentProject.service
+                              ? ['Service', currentProject.service]
+                              : ['Command', currentProject.command || '—'],
+                            currentProject.year ? ['Year', currentProject.year] : null,
+                          ]
+                            .filter(Boolean)
+                            .map(([label, value]) => (
                             <div
                               key={label}
                               className="flex items-center justify-between gap-3 pb-2.5 border-b"
@@ -369,6 +396,11 @@ export default function ProjectsSection() {
                 <span className="rounded-full bg-[#8F001B] text-[#F0EBD5] px-3 py-1 uppercase tracking-[0.08em] text-[10px]">
                   {currentProject.status}
                 </span>
+                {currentProject.year && (
+                  <span className="rounded-full border border-[#F0EBD5]/25 px-3 py-1 text-[10px] tracking-[0.08em] text-[#F0EBD5]/85">
+                    {currentProject.year}
+                  </span>
+                )}
               </div>
 
               <h3 className="font-condensed text-[clamp(2.6rem,6.5vw,5rem)] leading-[0.9] uppercase">
@@ -416,7 +448,7 @@ export default function ProjectsSection() {
                 </button>
               </div>
 
-              {!currentProject.link && (
+              {!currentProject.link && currentProject.status === 'Ongoing' && (
                 <p className="font-mono text-[11px] text-[#F0EBD5]/55">
                   Live link will appear once approved and published.
                 </p>
@@ -489,9 +521,155 @@ export default function ProjectsSection() {
                   {selectedProject.title}
                 </h3>
 
-                <p className="font-mono text-xs sm:text-sm leading-relaxed text-[#191919]/85">
-                  {selectedProject.extendedDescription}
-                </p>
+                {selectedProject.subtitle && (
+                  <p className="font-mono text-xs sm:text-sm font-bold text-[#191919]">
+                    {selectedProject.subtitle}
+                  </p>
+                )}
+
+                <div>
+                  {selectedProject.overviewHeading && (
+                    <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8F001B] mb-2">
+                      {selectedProject.overviewHeading}
+                    </p>
+                  )}
+                  <div className="space-y-3 font-mono text-xs sm:text-sm leading-relaxed text-[#191919]/85">
+                    {selectedProject.extendedDescription
+                      .split(/\n\n+/)
+                      .filter(Boolean)
+                      .map((paragraph, idx) => (
+                        <p key={idx}>{paragraph}</p>
+                      ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8F001B] mb-2">
+                    Project Details
+                  </p>
+                  <div className="overflow-hidden rounded-xl border border-[#191919]/15 bg-[#D8D0B8]/35 font-mono text-xs">
+                    <table className="w-full border-collapse">
+                      <tbody>
+                        {[
+                          { label: 'Project', value: selectedProject.displayTitle || selectedProject.title },
+                          selectedProject.client ? { label: 'Client', value: selectedProject.client } : null,
+                          {
+                            label: 'Category',
+                            value: selectedProject.fullCategory || selectedProject.shortCategory || selectedProject.category,
+                          },
+                          selectedProject.service ? { label: 'Service', value: selectedProject.service } : null,
+                          { label: 'Status', value: selectedProject.status },
+                          selectedProject.year ? { label: 'Year', value: selectedProject.year } : null,
+                        ]
+                          .filter(Boolean)
+                          .map((row) => (
+                            <tr
+                              key={row.label}
+                              className="border-b border-[#191919]/12 last:border-b-0"
+                            >
+                              <th
+                                scope="row"
+                                className="w-28 sm:w-32 px-3.5 py-2.5 text-left font-bold uppercase tracking-[0.08em] text-[#8F001B] text-[10px] sm:text-[11px] align-top"
+                              >
+                                {row.label}
+                              </th>
+                              <td className="px-3.5 py-2.5 text-[#191919] align-top">
+                                {row.value}
+                              </td>
+                            </tr>
+                          ))}
+                        {selectedProject.link && (
+                          <tr>
+                            <th
+                              scope="row"
+                              className="w-28 sm:w-32 px-3.5 py-2.5 text-left font-bold uppercase tracking-[0.08em] text-[#8F001B] text-[10px] sm:text-[11px] align-top"
+                            >
+                              Website
+                            </th>
+                            <td className="px-3.5 py-2.5 align-top">
+                              <a
+                                href={selectedProject.link}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-[#8F001B] transition-colors"
+                              >
+                                Visit live project <ArrowUpRight size={13} />
+                              </a>
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {selectedProject.contributions?.length > 0 && (
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8F001B] mb-2">
+                      Our Contribution
+                    </p>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                      {selectedProject.contributions.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2 rounded-xl border border-[#191919]/12 bg-[#D8D0B8]/40 px-3.5 py-2.5"
+                        >
+                          <span className="text-[#8F001B] font-bold shrink-0">▸</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {selectedProject.outcome && (
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8F001B] mb-2">
+                      Project Outcome
+                    </p>
+                    <p className="rounded-xl border border-[#191919]/12 bg-[#D8D0B8]/40 px-4 py-3 font-mono text-xs sm:text-sm leading-relaxed text-[#191919]/85">
+                      {selectedProject.outcome}
+                    </p>
+                  </div>
+                )}
+
+                {selectedProject.deliverables?.length > 0 && (
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8F001B] mb-2">
+                      Deliverables
+                    </p>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                      {selectedProject.deliverables.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2 rounded-xl border border-[#191919]/12 bg-[#D8D0B8]/40 px-3.5 py-2.5"
+                        >
+                          <span className="text-[#8F001B] font-bold shrink-0">▸</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {selectedProject.objectives?.length > 0 && (
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8F001B] mb-2">
+                      Project Objectives
+                    </p>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                      {selectedProject.objectives.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2 rounded-xl border border-[#191919]/12 bg-[#D8D0B8]/40 px-3.5 py-2.5"
+                        >
+                          <span className="text-[#8F001B] font-bold shrink-0">▸</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {selectedProject.technologies.length > 0 && (
                   <div>
@@ -508,25 +686,6 @@ export default function ProjectsSection() {
                         </span>
                       ))}
                     </div>
-                  </div>
-                )}
-
-                {selectedProject.deliverables?.length > 0 && (
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8F001B] mb-2">
-                      Checklist / Deliverables
-                    </p>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
-                      {selectedProject.deliverables.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-center gap-2 rounded-xl border border-[#191919]/12 bg-[#D8D0B8]/40 px-3.5 py-2.5"
-                        >
-                          <span className="text-[#8F001B] font-bold">▸</span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
                 )}
 
