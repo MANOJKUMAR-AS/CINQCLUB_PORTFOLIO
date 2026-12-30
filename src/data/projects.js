@@ -19,7 +19,7 @@ export const PROJECTS = [
     visual: 'image',
     year: '2026',
     status: 'Live',
-    link: 'https://gsedf-app.gsedf15.workers.dev/',
+    link: 'https://www.globalsportsedu.com',
     image: '/images/gsedf-preview.jpg',
     objectives: [
       'Establish a professional digital presence.',
