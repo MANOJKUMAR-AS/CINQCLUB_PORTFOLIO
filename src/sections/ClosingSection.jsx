@@ -1,15 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { QRCodeSVG } from 'qrcode.react';
 import TypedLine from '../components/TypedLine';
 
 export default function ClosingSection({ onReplayIntro }) {
   const [showQr, setShowQr] = useState(false);
-  // Strip any active section hash so scanning always opens the portfolio home cleanly
-  const clubUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}`
-      : 'https://cinqclub.com';
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -88,15 +82,11 @@ export default function ClosingSection({ onReplayIntro }) {
               className="absolute inset-0 flex items-center justify-center border-2 border-[#191919] bg-[#F0EBD5] p-2.5 shadow-[5px_5px_0px_#8F001B]"
               style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
             >
-              <QRCodeSVG
-                value={clubUrl}
-                size={156}
-                level="M"
-                marginSize={1}
-                bgColor="#F0EBD5"
-                fgColor="#191919"
-                title="CINQCLUB website QR code"
-                className="w-full h-full"
+              <img
+                src="/images/cinqclub-qr.png"
+                alt="CINQCLUB website QR code"
+                className="w-full h-full object-contain mix-blend-multiply"
+                draggable={false}
               />
             </span>
           </motion.span>
