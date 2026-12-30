@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import ServiceOrbitHero from '../components/ServiceOrbitHero';
+import ServiceDeckHero from '../components/ServiceDeckHero';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -207,9 +207,9 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
           </motion.div>
         </div>
 
-        {/* Right Side — Flying Service Cards Orbiting the Clickable CINQCLUB Logo */}
+        {/* Right Side — Interactive 3D Tactile Studio Card Fan */}
         <div className="lg:col-span-7 flex items-center justify-center">
-          <ServiceOrbitHero
+          <ServiceDeckHero
             mouseRef={mouseRef}
             introDone={introDone}
             reducedMotion={Boolean(reducedMotion)}
