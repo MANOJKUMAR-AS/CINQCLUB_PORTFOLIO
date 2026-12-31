@@ -142,13 +142,13 @@ export default function ServiceDetailSection({ serviceId, onRequestService }) {
             </h1>
           </motion.div>
 
-          <div className="mt-10 sm:mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div className="mt-10 sm:mt-14 grid grid-cols-1 min-[900px]:grid-cols-12 gap-10 min-[900px]:gap-10 lg:gap-14 items-start">
             <motion.div
               key={`${service.id}-list`}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7"
+              className="min-[900px]:col-span-7"
             >
               <p className="max-w-3xl font-mono text-sm sm:text-base lg:text-lg leading-relaxed text-[#F0EBD5]/85">
                 {service.summary}
@@ -182,7 +182,7 @@ export default function ServiceDetailSection({ serviceId, onRequestService }) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-5 lg:sticky lg:top-24"
+              className="min-[900px]:col-span-5 min-[900px]:sticky min-[900px]:top-24"
               style={{ perspective: '1000px' }}
             >
               <div

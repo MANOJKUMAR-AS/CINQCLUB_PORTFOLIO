@@ -49,18 +49,18 @@ export default function ContactSection({ prefillSubject = '', onPrefillConsumed 
         className="w-full bg-grid-charcoal text-[#F0EBD5] border-t border-[#F0EBD5]/10"
       >
         <div
-          className="mx-auto max-w-[1440px] py-16 sm:py-24 lg:py-28"
+          className="mx-auto max-w-[1440px] pt-24 pb-16 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28"
           style={{
             paddingLeft: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left))',
             paddingRight: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-right))',
           }}
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div className="grid grid-cols-1 min-[900px]:grid-cols-12 gap-10 min-[900px]:gap-10 lg:gap-14 items-start">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              className="lg:col-span-5"
+              className="min-[900px]:col-span-5"
             >
               <img
                 src="/images/cinqclub-logo.png"
@@ -84,7 +84,12 @@ export default function ContactSection({ prefillSubject = '', onPrefillConsumed 
               <div className="mt-7 space-y-3 font-mono text-xs sm:text-sm">
                 <p>
                   <span className="text-[#D8D0B8]/70">Contact: </span>
-                  {CONTACT.contactPerson}
+                  <a
+                    href={`tel:${CONTACT.contactPerson.replace(/\s+/g, '')}`}
+                    className="text-[#F0EBD5] hover:text-[#D8C96A] transition-colors"
+                  >
+                    {CONTACT.contactPerson}
+                  </a>
                 </p>
                 {CONTACT.email ? (
                   <a
@@ -120,7 +125,7 @@ export default function ContactSection({ prefillSubject = '', onPrefillConsumed 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              className="lg:col-span-7 bg-[#8F001B] text-white border border-white/20 shadow-[6px_6px_0px_#F0EBD5] sm:shadow-[10px_10px_0px_#F0EBD5]"
+              className="min-[900px]:col-span-7 bg-[#8F001B] text-white border border-white/20 shadow-[6px_6px_0px_#F0EBD5] sm:shadow-[10px_10px_0px_#F0EBD5]"
             >
               <div className="bg-[#7B0314] border-b border-white/20 px-5 py-3 flex items-center justify-between gap-2 font-mono text-xs text-white">
                 <span>CINQCLUB — contact form</span>

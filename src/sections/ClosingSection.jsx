@@ -44,7 +44,7 @@ export default function ClosingSection({ onReplayIntro }) {
   return (
     <footer
       data-nav-theme="cream"
-      className="relative w-full min-h-[65svh] sm:min-h-[75svh] bg-grid-cream text-[#191919] flex flex-col justify-between overflow-hidden border-t border-[#191919]/15"
+      className="relative w-full min-h-[min(65svh,620px)] sm:min-h-[min(75svh,700px)] bg-grid-cream text-[#191919] flex flex-col justify-between overflow-hidden border-t border-[#191919]/15"
     >
       {/* Top-Left Vertical Burgundy Geometric Bars */}
       <div

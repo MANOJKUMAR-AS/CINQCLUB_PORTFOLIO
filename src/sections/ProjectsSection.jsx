@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
-import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, X } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import SectionFooter from '../components/SectionFooter';
@@ -28,10 +28,8 @@ export default function ProjectsSection() {
   const [videoTime, setVideoTime] = useState({ current: 0, duration: 0 });
   const [videoSrcIndex, setVideoSrcIndex] = useState(0);
   const [blobVideoUrl, setBlobVideoUrl] = useState('');
-  const [isHoverPaused, setIsHoverPaused] = useState(false);
+  const [isDraggingCard, setIsDraggingCard] = useState(false);
 
-  const sectionRef = useRef(null);
-  const isWorkInView = useInView(sectionRef, { amount: 0.2 });
   const reducedMotion = useReducedMotion();
 
   const formatVideoTime = (sec) => {
@@ -45,26 +43,6 @@ export default function ProjectsSection() {
   const previewVideoRef = useRef(null);
   const userPausedRef = useRef(false);
   const blobUrlRef = useRef('');
-  const tabRefs = useRef([]);
-  const [tabIndicator, setTabIndicator] = useState({ left: 0, width: 0 });
-
-  useLayoutEffect(() => {
-    const idx = MODE_TABS.findIndex((t) => t.id === mode);
-    const btn = tabRefs.current[idx];
-    if (btn) {
-      setTabIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
-    }
-  }, [mode]);
-
-  useEffect(() => {
-    const onResize = () => {
-      const idx = MODE_TABS.findIndex((t) => t.id === mode);
-      const btn = tabRefs.current[idx];
-      if (btn) setTabIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [mode]);
 
   useEffect(() => {
     if (!selectedProject) return;
@@ -189,12 +167,11 @@ export default function ProjectsSection() {
     setActiveIndex((prev) => (prev + dir + PROJECTS.length) % PROJECTS.length);
   };
 
-  // Automatically slide work cards every 2s while visible in viewport
+  // Automatically slide work cards every 3.5 seconds
   useEffect(() => {
     if (
       PROJECTS.length <= 1 ||
-      !isWorkInView ||
-      isHoverPaused ||
+      isDraggingCard ||
       selectedProject ||
       mode !== 'preview' ||
       reducedMotion
@@ -202,21 +179,21 @@ export default function ProjectsSection() {
       return;
     }
 
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % PROJECTS.length);
-    }, 2000);
+    }, 3500);
 
-    return () => window.clearInterval(timer);
-  }, [isWorkInView, isHoverPaused, selectedProject, mode, reducedMotion]);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, isDraggingCard, selectedProject, mode, reducedMotion]);
 
   return (
-    <section id="work" ref={sectionRef} className="w-full overflow-x-clip">
+    <section id="work" className="w-full overflow-x-clip">
       <div
         data-nav-theme="charcoal"
         className="w-full bg-grid-charcoal text-[#F0EBD5] border-t border-[#F0EBD5]/15"
       >
         <div
-          className="mx-auto max-w-[1440px] py-16 sm:py-24 lg:py-28"
+          className="mx-auto max-w-[1440px] pt-24 pb-16 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28"
           style={{
             paddingLeft: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left))',
             paddingRight: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-right))',
@@ -245,31 +222,28 @@ export default function ProjectsSection() {
                 aria-label="Project card display mode"
                 className="relative inline-flex w-fit items-center rounded-full border border-[#F0EBD5]/20 bg-[#242424] p-1"
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 bottom-1 left-0 rounded-full bg-[#F0EBD5] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  style={{
-                    width: `${tabIndicator.width}px`,
-                    transform: `translateX(${tabIndicator.left}px)`,
-                  }}
-                />
-                {MODE_TABS.map((tab, i) => {
+                {MODE_TABS.map((tab) => {
                   const selected = mode === tab.id;
                   return (
                     <button
                       key={tab.id}
-                      ref={(el) => {
-                        tabRefs.current[i] = el;
-                      }}
                       type="button"
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setMode(tab.id)}
-                      className={`relative z-10 min-h-[34px] rounded-full px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer ${
+                      className={`relative min-h-[34px] rounded-full px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                         selected ? 'text-[#191919]' : 'text-[#F0EBD5]/75 hover:text-[#F0EBD5]'
                       }`}
                     >
-                      {tab.label}
+                      {selected && (
+                        <motion.span
+                          layoutId="work-mode-pill"
+                          aria-hidden="true"
+                          transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-[#F0EBD5]"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
                     </button>
                   );
                 })}
@@ -281,13 +255,9 @@ export default function ProjectsSection() {
           </div>
 
           {/* Interactive Layered Catalogue Grid */}
-          <div
-            onMouseEnter={() => setIsHoverPaused(true)}
-            onMouseLeave={() => setIsHoverPaused(false)}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
-          >
+          <div className="grid grid-cols-1 min-[900px]:grid-cols-12 gap-10 min-[900px]:gap-10 lg:gap-14 items-center">
             {/* Left: Draggable Layered Deck (Card-design-02 inspired) */}
-            <div className="lg:col-span-6 flex flex-col items-center">
+            <div className="min-[900px]:col-span-6 flex flex-col items-center">
               <div className="relative w-full max-w-[440px] min-h-[420px] sm:min-h-[460px] flex items-center justify-center">
                 {/* Subtle back stacked layers for tactile depth */}
                 <div
@@ -308,7 +278,9 @@ export default function ProjectsSection() {
                   dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
                   dragElastic={0.28}
                   whileDrag={{ scale: 1.02, rotate: -1.5, cursor: 'grabbing' }}
+                  onDragStart={() => setIsDraggingCard(true)}
                   onDragEnd={(_, info) => {
+                    setIsDraggingCard(false);
                     if (Math.abs(info.offset.x) > 90) {
                       cycleProject(info.offset.x < 0 ? 1 : -1);
                     }
@@ -612,11 +584,10 @@ export default function ProjectsSection() {
             {/* Right: Project Editorial Details */}
             <motion.div
               key={`${currentProject.id}-meta`}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6 space-y-5"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="min-[900px]:col-span-6 space-y-5"
             >
               <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
                 <span className="text-[#D8C96A]">{currentProject.index} / CINQCLUB</span>

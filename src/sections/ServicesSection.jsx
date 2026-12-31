@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
@@ -508,28 +508,6 @@ export default function ServicesSection({
   const [sweepKey, setSweepKey] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
 
-  // Sliding pill measurement
-  const tabRefs = useRef([]);
-  const [tabIndicator, setTabIndicator] = useState({ left: 0, width: 0 });
-
-  useLayoutEffect(() => {
-    const idx = viewMode === 'deck' ? 0 : 1;
-    const btn = tabRefs.current[idx];
-    if (btn) {
-      setTabIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
-    }
-  }, [viewMode]);
-
-  useEffect(() => {
-    const onResize = () => {
-      const idx = viewMode === 'deck' ? 0 : 1;
-      const btn = tabRefs.current[idx];
-      if (btn) setTabIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [viewMode]);
-
   const resetTilt = () => setTilt({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
 
   const selectService = (idx, autoFlip = false) => {
@@ -630,34 +608,31 @@ export default function ServicesSection({
                 aria-label="Services view mode"
                 className="relative inline-flex w-fit items-center rounded-full border border-[#F0EBD5]/22 bg-[#7B0314] p-1"
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 bottom-1 left-0 rounded-full bg-[#F0EBD5] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  style={{
-                    width: `${tabIndicator.width}px`,
-                    transform: `translateX(${tabIndicator.left}px)`,
-                  }}
-                />
                 {[
                   { id: 'deck', label: 'Card Deck' },
                   { id: 'index', label: 'Index View' },
-                ].map((tab, i) => {
+                ].map((tab) => {
                   const selected = viewMode === tab.id;
                   return (
                     <button
                       key={tab.id}
-                      ref={(el) => {
-                        tabRefs.current[i] = el;
-                      }}
                       type="button"
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setViewMode(tab.id)}
-                      className={`relative z-10 min-h-[34px] rounded-full px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer ${
+                      className={`relative min-h-[34px] rounded-full px-4 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                         selected ? 'text-[#191919]' : 'text-[#F0EBD5]/80 hover:text-[#F0EBD5]'
                       }`}
                     >
-                      {tab.label}
+                      {selected && (
+                        <motion.span
+                          layoutId="services-mode-pill"
+                          aria-hidden="true"
+                          transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-[#F0EBD5]"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
                     </button>
                   );
                 })}

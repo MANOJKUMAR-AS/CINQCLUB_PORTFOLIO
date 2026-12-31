@@ -57,7 +57,7 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
       data-nav-theme="cream"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[100svh] w-full bg-[#EDE8D0] text-[#191919] pt-20 md:pt-24 flex flex-col justify-between overflow-x-clip"
+      className="relative min-h-[100svh] min-[900px]:min-h-[min(100svh,920px)] w-full bg-[#EDE8D0] text-[#191919] pt-20 md:pt-24 flex flex-col justify-between overflow-x-clip"
     >
       {/* Subtle Architectural Grid Texture */}
       <div
@@ -107,10 +107,10 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
         />
       </svg>
 
-      {/* Main Split Grid: Left Brand Message + Right Flying Service Cards Orbit */}
-      <div className="relative z-10 flex-1 mx-auto w-full max-w-[1520px] px-5 sm:px-8 lg:px-10 xl:px-14 py-6 sm:py-8 lg:py-0 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-2">
+      {/* Main Split Grid: Left Brand Message + Right Studio Deck */}
+      <div className="relative z-10 flex-1 mx-auto w-full max-w-[1520px] px-5 sm:px-8 min-[900px]:px-8 lg:px-10 xl:px-14 py-6 sm:py-8 min-[900px]:py-4 lg:py-0 grid grid-cols-1 min-[900px]:grid-cols-12 items-center gap-6 min-[900px]:gap-4 lg:gap-2">
         {/* Left Side — Brand Message */}
-        <div ref={leftColRef} className="lg:col-span-5 flex flex-col justify-center lg:pr-4">
+        <div ref={leftColRef} className="min-[900px]:col-span-5 flex flex-col justify-center min-[900px]:pr-3 lg:pr-4">
           {/* Small Studio Label */}
           <motion.div
             initial={{ opacity: 0, x: -12 }}
@@ -120,12 +120,12 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
           >
             <span className="h-[2px] w-7 bg-[#8F001B]" />
             <span className="font-mono text-[11px] sm:text-xs tracking-[0.2em] uppercase text-[#8F001B] font-medium">
-              CINQCLUB / CREATIVE DIGITAL STUDIO
+              CINQ CLUB — CREATIVE STUDIO
             </span>
           </motion.div>
 
           {/* Main Headline */}
-          <h1 className="font-display font-bold uppercase tracking-[-0.015em] leading-[0.96] text-[38px] sm:text-[48px] md:text-[54px] xl:text-[62px] text-[#191919]">
+          <h1 className="font-display font-bold uppercase tracking-[-0.015em] leading-[0.98] text-[32px] sm:text-[40px] min-[900px]:text-[38px] lg:text-[44px] xl:text-[52px] text-[#191919]">
             <span className="block overflow-hidden">
               <motion.span
                 initial={{ y: '108%', opacity: 0 }}
@@ -133,40 +133,50 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
                 transition={{ duration: 0.65, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
                 className="block"
               >
-                Ideas Don&apos;t
+                The world doesn&apos;t
               </motion.span>
             </span>
             <span className="block overflow-hidden">
               <motion.span
                 initial={{ y: '108%', opacity: 0 }}
                 animate={introDone ? { y: '0%', opacity: 1 } : { y: '108%', opacity: 0 }}
-                transition={{ duration: 0.68, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.65, delay: 0.33, ease: [0.16, 1, 0.3, 1] }}
                 className="block"
               >
-                <span className="text-[#8F001B]">Stay Ideas</span> Here.
+                need more of the same.
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={{ y: '108%', opacity: 0 }}
+                animate={introDone ? { y: '0%', opacity: 1 } : { y: '108%', opacity: 0 }}
+                transition={{ duration: 0.68, delay: 0.41, ease: [0.16, 1, 0.3, 1] }}
+                className="block text-[#8F001B]"
+              >
+                It needs something
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                initial={{ y: '108%', opacity: 0 }}
+                animate={introDone ? { y: '0%', opacity: 1 } : { y: '108%', opacity: 0 }}
+                transition={{ duration: 0.68, delay: 0.49, ease: [0.16, 1, 0.3, 1] }}
+                className="block text-[#8F001B]"
+              >
+                worth remembering.
               </motion.span>
             </span>
           </h1>
 
-          {/* Supporting Statement */}
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.6, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 font-mono text-xs sm:text-[13px] tracking-wide text-[#191919] font-medium border-l-2 border-[#8F001B] pl-3.5 max-w-md"
-          >
-            The world doesn&apos;t need more of the same. It needs something worth remembering.
-          </motion.p>
-
-          {/* Additional Description */}
+          {/* Supporting Description */}
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: 0.6, delay: 0.62, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-4 font-mono text-xs sm:text-[13px] leading-relaxed text-[#191919]/75 max-w-md"
+            className="mt-5 font-mono text-xs sm:text-[13px] leading-relaxed text-[#191919]/80 max-w-md border-l-2 border-[#8F001B] pl-3.5"
           >
-            We transform creative thinking into distinctive brands, powerful digital experiences,
-            and meaningful solutions.
+            We turn ideas into identities, visions into experiences, and creativity into
+            something extraordinary.
           </motion.p>
 
           {/* CTA Buttons */}
@@ -192,7 +202,7 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
               onClick={() => scrollToSection('contact')}
               className="group inline-flex items-center gap-2.5 bg-transparent text-[#191919] border border-[#191919]/35 px-5 sm:px-6 py-3 font-mono text-[11px] sm:text-xs tracking-[0.14em] uppercase transition-all duration-200 hover:border-[#8F001B] hover:text-[#8F001B] cursor-pointer"
             >
-              <span>LET&apos;S CREATE TOGETHER</span>
+              <span>LET&apos;S TALK</span>
               <span className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                 ↗
               </span>
@@ -201,7 +211,7 @@ export default function HeroSection({ introDone = true, onOpenServices }) {
         </div>
 
         {/* Right Side — Interactive 3D Tactile Studio Card Fan */}
-        <div className="lg:col-span-7 flex items-center justify-center">
+        <div className="min-[900px]:col-span-7 flex items-center justify-center">
           <ServiceDeckHero
             mouseRef={mouseRef}
             introDone={introDone}

@@ -94,7 +94,7 @@ export default function ServiceDeckHero({
       animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
       transition={{ duration: 0.75, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
       style={{ perspective: 1350 }}
-      className="relative w-full h-[420px] sm:h-[500px] lg:h-[580px] flex items-center justify-center select-none"
+      className="relative w-full h-[390px] sm:h-[460px] min-[900px]:h-[480px] lg:h-[580px] flex items-center justify-center select-none"
     >
       {/* Subtle Architectural Corner Registration Marks & Stage Metadata */}
       <div className="pointer-events-none absolute top-3 left-3 sm:top-5 sm:left-6 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase text-[#191919]/45">
@@ -119,7 +119,7 @@ export default function ServiceDeckHero({
       {/* Clean Static Architectural Circle Guide Behind the Fan */}
       <svg
         viewBox="0 0 440 440"
-        className={`pointer-events-none absolute w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] lg:w-[470px] lg:h-[470px] transition-all duration-400 ${
+        className={`pointer-events-none absolute w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] lg:w-[470px] lg:h-[470px] transition-all duration-400 ${
           isDealing ? 'scale-110 opacity-20' : 'scale-100 opacity-55'
         }`}
         aria-hidden="true"
@@ -247,7 +247,7 @@ export default function ServiceDeckHero({
                 onBlur={() => setHoveredSlot(null)}
                 aria-label="Open CINQCLUB Services Deck"
                 style={{ zIndex, transformStyle: 'preserve-3d' }}
-                className="absolute w-[144px] h-[206px] sm:w-[176px] sm:h-[250px] lg:w-[192px] lg:h-[272px] rounded-[24px] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#8F001B] focus-visible:outline-offset-4"
+                className="absolute w-[138px] h-[198px] sm:w-[158px] sm:h-[224px] lg:w-[192px] lg:h-[272px] rounded-[24px] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#8F001B] focus-visible:outline-offset-4"
               >
                 <div
                   className={`relative w-full h-full rounded-[24px] border-2 bg-[#F0EBD5] p-4 sm:p-5 flex flex-col justify-between transition-shadow duration-300 ${
@@ -319,7 +319,7 @@ export default function ServiceDeckHero({
               onBlur={() => setHoveredSlot(null)}
               aria-label={`Open ${service.fullTitle} service card`}
               style={{ zIndex, transformStyle: 'preserve-3d' }}
-              className="absolute w-[136px] h-[196px] sm:w-[168px] sm:h-[238px] lg:w-[184px] lg:h-[262px] rounded-[22px] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#8F001B] focus-visible:outline-offset-4"
+              className="absolute w-[132px] h-[190px] sm:w-[150px] sm:h-[214px] lg:w-[184px] lg:h-[262px] rounded-[22px] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#8F001B] focus-visible:outline-offset-4"
             >
               <div
                 className={`relative w-full h-full rounded-[22px] border p-3.5 sm:p-4 flex flex-col justify-between transition-shadow duration-300 ${
@@ -348,7 +348,7 @@ export default function ServiceDeckHero({
 
                 {/* Card Graphic Box */}
                 <div
-                  className={`my-2 h-[72px] sm:h-[94px] lg:h-[104px] w-full rounded-[14px] border p-2 flex items-center justify-center ${palette.artBg}`}
+                  className={`my-1.5 sm:my-2 h-[70px] sm:h-[80px] lg:h-[104px] w-full rounded-[14px] border p-2 flex items-center justify-center ${palette.artBg}`}
                 >
                   <ServiceCardGraphic
                     id={service.id}
@@ -359,7 +359,7 @@ export default function ServiceDeckHero({
 
                 {/* Title & Action Hint */}
                 <div>
-                  <h3 className="font-condensed text-[17px] sm:text-[21px] lg:text-[23px] leading-[0.94] uppercase">
+                  <h3 className="font-condensed text-[16px] sm:text-[18px] lg:text-[23px] leading-[0.94] uppercase">
                     {service.fullTitle}
                   </h3>
                   <div className={`mt-2 h-px w-full ${palette.divider}`} />

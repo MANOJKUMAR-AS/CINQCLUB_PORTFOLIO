@@ -115,7 +115,17 @@ export default function Navbar({
   useEffect(() => {
     window.addEventListener('resize', measurePill);
     document.fonts?.ready?.then(measurePill);
-    return () => window.removeEventListener('resize', measurePill);
+
+    let ro;
+    if (typeof ResizeObserver !== 'undefined' && stageRef.current) {
+      ro = new ResizeObserver(measurePill);
+      ro.observe(stageRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('resize', measurePill);
+      ro?.disconnect();
+    };
   }, [measurePill]);
 
   // Track active section and scrolled elevation
@@ -326,10 +336,10 @@ export default function Navbar({
           <button
             type="button"
             onClick={() => scrollToSection('contact')}
-            className={`hidden lg:inline-flex shrink-0 min-h-[48px] items-center gap-2.5 rounded-full px-6 py-2.5 font-mono text-xs lg:text-[13px] uppercase tracking-[0.1em] transition-all duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap ${theme.cta}`}
+            className={`hidden md:inline-flex shrink-0 min-h-[44px] lg:min-h-[48px] items-center gap-2 lg:gap-2.5 rounded-full px-4 lg:px-6 py-2 lg:py-2.5 font-mono text-[11px] lg:text-[13px] uppercase tracking-[0.08em] lg:tracking-[0.1em] transition-all duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap ${theme.cta}`}
           >
             <span>Start Project</span>
-            <ArrowUpRight size={16} />
+            <ArrowUpRight size={15} />
           </button>
         </div>
 

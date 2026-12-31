@@ -43,19 +43,19 @@ export default function FeedbackSection() {
         className="w-full bg-grid-cream text-[#191919] border-t border-[#191919]/15"
       >
         <div
-          className="mx-auto max-w-[1440px] py-16 sm:py-24 lg:py-28"
+          className="mx-auto max-w-[1440px] pt-24 pb-16 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-28"
           style={{
             paddingLeft: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left))',
             paddingRight: 'max(1.25rem, clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-right))',
           }}
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div className="grid grid-cols-1 min-[900px]:grid-cols-12 gap-10 min-[900px]:gap-10 lg:gap-14 items-start">
             {/* Left Column: Heading + Verified Reviews / Honest Empty State */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              className="lg:col-span-5"
+              className="min-[900px]:col-span-5"
             >
               <p className="font-mono text-xs uppercase tracking-[0.24em] text-[#8F001B]">
                 05 — Reviews &amp; Feedback
@@ -84,7 +84,7 @@ export default function FeedbackSection() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              className="lg:col-span-7 bg-[#191919] text-[#F0EBD5] p-5 sm:p-8 border border-[#191919] shadow-[6px_6px_0px_#8F001B] sm:shadow-[10px_10px_0px_#8F001B]"
+              className="min-[900px]:col-span-7 bg-[#191919] text-[#F0EBD5] p-5 sm:p-8 border border-[#191919] shadow-[6px_6px_0px_#8F001B] sm:shadow-[10px_10px_0px_#8F001B]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0EBD5]/15 pb-4">
                 <h3 className="font-condensed text-3xl sm:text-4xl uppercase">
@@ -225,7 +225,7 @@ export default function FeedbackSection() {
 
           {/* Verified Reviews Grid when REVIEWS is populated */}
           {REVIEWS.length > 0 && (
-            <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="mt-14 grid grid-cols-1 md:grid-cols-2 min-[900px]:grid-cols-3 gap-5">
               {REVIEWS.map((review, index) => (
                 <motion.article
                   key={`${review.name}-${index}`}

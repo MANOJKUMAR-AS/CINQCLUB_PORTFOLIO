@@ -20,7 +20,7 @@
     color: #191919;
     font-family: "Oswald", sans-serif;
     scroll-behavior: smooth;
-    scroll-padding-top: 84px;
+    scroll-padding-top: 0px;
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
