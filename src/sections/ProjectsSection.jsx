@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, X } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import SectionFooter from '../components/SectionFooter';
@@ -28,6 +28,11 @@ export default function ProjectsSection() {
   const [videoTime, setVideoTime] = useState({ current: 0, duration: 0 });
   const [videoSrcIndex, setVideoSrcIndex] = useState(0);
   const [blobVideoUrl, setBlobVideoUrl] = useState('');
+  const [isHoverPaused, setIsHoverPaused] = useState(false);
+
+  const sectionRef = useRef(null);
+  const isWorkInView = useInView(sectionRef, { amount: 0.2 });
+  const reducedMotion = useReducedMotion();
 
   const formatVideoTime = (sec) => {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -184,8 +189,28 @@ export default function ProjectsSection() {
     setActiveIndex((prev) => (prev + dir + PROJECTS.length) % PROJECTS.length);
   };
 
+  // Automatically slide work cards every 2s while visible in viewport
+  useEffect(() => {
+    if (
+      PROJECTS.length <= 1 ||
+      !isWorkInView ||
+      isHoverPaused ||
+      selectedProject ||
+      mode !== 'preview' ||
+      reducedMotion
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % PROJECTS.length);
+    }, 2000);
+
+    return () => window.clearInterval(timer);
+  }, [isWorkInView, isHoverPaused, selectedProject, mode, reducedMotion]);
+
   return (
-    <section id="work" className="w-full overflow-x-clip">
+    <section id="work" ref={sectionRef} className="w-full overflow-x-clip">
       <div
         data-nav-theme="charcoal"
         className="w-full bg-grid-charcoal text-[#F0EBD5] border-t border-[#F0EBD5]/15"
@@ -256,7 +281,11 @@ export default function ProjectsSection() {
           </div>
 
           {/* Interactive Layered Catalogue Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div
+            onMouseEnter={() => setIsHoverPaused(true)}
+            onMouseLeave={() => setIsHoverPaused(false)}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
+          >
             {/* Left: Draggable Layered Deck (Card-design-02 inspired) */}
             <div className="lg:col-span-6 flex flex-col items-center">
               <div className="relative w-full max-w-[440px] min-h-[420px] sm:min-h-[460px] flex items-center justify-center">
@@ -284,9 +313,9 @@ export default function ProjectsSection() {
                       cycleProject(info.offset.x < 0 ? 1 : -1);
                     }
                   }}
-                  initial={{ opacity: 0, y: 20, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                  initial={{ opacity: 0, x: 26, scale: 0.97 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 26 }}
                   className="relative z-10 w-full min-h-[400px] sm:min-h-[440px] rounded-[26px] p-5 sm:p-6 flex flex-col gap-4 border cursor-grab select-none shadow-[0_26px_60px_-20px_rgba(0,0,0,0.72)] transition-colors duration-300"
                   style={{
                     backgroundColor: cardSurface.bg,

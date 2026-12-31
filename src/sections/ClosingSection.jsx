@@ -1,9 +1,41 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import TypedLine from '../components/TypedLine';
 
 export default function ClosingSection({ onReplayIntro }) {
   const [showQr, setShowQr] = useState(false);
+  const logoBlockRef = useRef(null);
+  const manualOverrideRef = useRef(false);
+  const isInView = useInView(logoBlockRef, { amount: 0.45 });
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!isInView) {
+      manualOverrideRef.current = false;
+      setShowQr(false);
+      return;
+    }
+
+    if (manualOverrideRef.current) return;
+
+    if (reducedMotion) {
+      setShowQr(true);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!manualOverrideRef.current) {
+        setShowQr(true);
+      }
+    }, 450);
+
+    return () => window.clearTimeout(timer);
+  }, [isInView, reducedMotion]);
+
+  const handleManualToggle = () => {
+    manualOverrideRef.current = true;
+    setShowQr((current) => !current);
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -49,10 +81,13 @@ export default function ClosingSection({ onReplayIntro }) {
       </div>
 
       {/* Center Interactive Logo / QR Code + Slogan */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 py-20 sm:py-24 text-center max-w-xl mx-auto w-full">
+      <div
+        ref={logoBlockRef}
+        className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 py-20 sm:py-24 text-center max-w-xl mx-auto w-full"
+      >
         <motion.button
           type="button"
-          onClick={() => setShowQr((current) => !current)}
+          onClick={handleManualToggle}
           aria-label={showQr ? 'Show CINQCLUB logo' : 'Show CINQCLUB QR code'}
           aria-pressed={showQr}
           initial={{ scale: 0.85, opacity: 0 }}
@@ -94,7 +129,7 @@ export default function ClosingSection({ onReplayIntro }) {
 
         <button
           type="button"
-          onClick={() => setShowQr((current) => !current)}
+          onClick={handleManualToggle}
           className="mt-4 font-mono text-[10px] sm:text-xs uppercase tracking-[0.14em] text-[#191919]/65 hover:text-[#8F001B] transition-colors cursor-pointer"
         >
           {showQr ? 'show_logo() ⇄' : 'tap_logo_for_qr() ⇄'}
